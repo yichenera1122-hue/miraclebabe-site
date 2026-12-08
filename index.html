@@ -437,7 +437,7 @@ body.simple .gate{display:none}
     <div class="zcard" id="zcard" hidden aria-live="polite"></div>
     <div class="topedge" id="topEdge" aria-hidden="true"></div><button type="button" class="grab" id="grabBtn" aria-label="Menu"><i></i></button><div class="imhint" id="imHint" aria-live="polite"></div>
     <button type="button" class="sndbtn" id="sndBtn" aria-pressed="false">♪ 聲音：關</button><div class="nowp" id="nowp" hidden></div>
-    <div class="signpick" id="signpick" hidden role="group" aria-label="招牌風格預覽"><span>選招牌風格 ▸</span><button type="button" data-sign="b">B 藝術館・玻璃</button><button type="button" data-sign="c">C 唱片・黑石</button></div>
+    <div class="signpick" id="signpick" hidden role="group" aria-label="招牌風格預覽"><span>選招牌風格 ▸</span><button type="button" data-sign="d">懸浮立體字</button><button type="button" data-sign="b">玻璃立板</button></div>
   </div>
   <div class="wrap plist">
     <h2 data-t="plistT" style="font-size:28px"></h2>
@@ -834,13 +834,13 @@ function labelCanvas(cv,title,sub,big,style){const x=cv.getContext('2d');const W
     x.font='400 '+(big?50:42)+'px "Tenor Sans","Chiron Hei HK",sans-serif';x.fillText(title,W/2,sub?H*.48:H*.6,W-50);
     if(sub){x.fillStyle='#4A3315';x.font='500 28px "Noto Sans TC",sans-serif';x.fillText(sub,W/2,H*.78,W-50)}return}
   const st=SIGNSTYLE,ttl=big?54:44;
-  if(st==='b'){x.fillStyle='rgba(255,252,246,.78)';x.fillRect(6,6,W-12,H-12);x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.strokeRect(6,6,W-12,H-12);x.fillStyle='#1E1812'}
+  if(st!=='c'){x.fillStyle='rgba(255,252,246,.78)';x.fillRect(6,6,W-12,H-12);x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.strokeRect(6,6,W-12,H-12);x.fillStyle='#1E1812'}
   else{x.fillStyle='#1B1714';x.fillRect(6,6,W-12,H-12);x.strokeStyle='#D9B56A';x.lineWidth=1.5;x.strokeRect(18,18,W-36,H-36);x.fillStyle='#F6F0E6'}
   const z=fitFont(x,title,'300',ttl,SF.zh,.12,W-80);x.font='300 '+z+'px '+(/[\u4e00-\u9fff]/.test(title)?SF.zh:SF.en);spaced(x,title,W/2,sub?H*.5:H*.6,z*.12,'center');
   if(sub){x.fillStyle=st==='c'?'#D9B56A':'#7A6040';x.font='300 24px '+SF.zh;spaced(x,sub,W/2,H*.78,2,'center')}}
-function relabel3D(){labels.forEach(l=>{const[a,b]=l.fn();labelCanvas(l.cv,a,b,l.big,l.style);l.tex.needsUpdate=true});signs.forEach(q=>q.cv&&drawSign(q))}
-/* zone signage: two candidate styles (B Pavilion glass / C Record slab) */
-let SIGNSTYLE=(()=>{const m=/[?&]sign=([bc])/i.exec(location.search);if(m)return m[1].toLowerCase();try{const s=localStorage.getItem('mb-sign');if(/^[bc]$/.test(s||''))return s}catch(e){}return 'b'})();
+function relabel3D(){labels.forEach(l=>{const[a,b]=l.fn();labelCanvas(l.cv,a,b,l.big,l.style);l.tex.needsUpdate=true});if(SIGNSTYLE==='d'&&SIGN_S){GLY.forEach(g=>{g.face.dispose();g.side.dispose()});GLY.clear();FACEM.clear();SIDEM.clear();signs.forEach(buildSign)}else signs.forEach(q=>q.cv&&drawSign(q))}
+/* zone signage: D = floating 3D letters (default, after Ace Hotel Sydney's modular signage), B = glass blade */
+let SIGNSTYLE=(()=>{const m=/[?&]sign=([bd])/i.exec(location.search);if(m)return m[1].toLowerCase();try{const s=localStorage.getItem('mb-sign');if(/^[bd]$/.test(s||''))return s}catch(e){}return 'd'})();
 const signs=[];let SIGN_S=null;
 const ZNO={gate:'00',gallery:'01',calm:'02',idle:'03',wish:'04',music:'05'};
 const SF={en:'"Tenor Sans","Chiron Hei HK",sans-serif',zh:'"Chiron Hei HK","Noto Sans TC",sans-serif'};
@@ -858,42 +858,57 @@ function drawSignB(x,W,H,i){x.clearRect(0,0,W,H);
   x.save();x.translate(W-44,H/2);x.rotate(Math.PI/2);x.fillStyle='rgba(60,45,30,.45)';x.font='400 20px '+SF.en;spaced(x,'MIRACLE BABE  ·  MIRACLE PARK',0,0,7,'center');x.restore();
   x.save();x.translate(W/2,H-300);x.fillStyle='#B8924A';x.fillRect(-20,-60,40,1.5);x.font='400 30px '+SF.en;x.fillStyle='#3A2C1F';const words=i.en.toUpperCase().split(' ');let y=-6;const lines=[];let cur='';words.forEach(w=>{const tt=cur?cur+' '+w:w;if([...tt].length>13&&cur){lines.push(cur);cur=w}else cur=tt});lines.push(cur);lines.forEach(l=>{spaced(x,l,0,y,7,'center');y+=44});
   if(i.sp){const nm=i.sp.replace(/^(冠名：|Named by )/,'');x.fillStyle='#8C6A2E';x.font='400 20px '+SF.en;spaced(x,i.en_?'NAMED BY':'冠 名',0,y+44,8,'center');x.fillStyle='#1E1812';x.font='300 30px '+SF.zh;spaced(x,nm,0,y+90,2,'center')}x.restore()}
-/* C — Record: dark slab, misty ECM band, gold cartouche (ECM Records sleeves / Deutsche Grammophon) */
-function drawSignC(x,W,H,i){x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1E1A16');g.addColorStop(1,'#141210');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.save();x.filter='blur(26px)';const band=x.createLinearGradient(0,H*.3,0,H*.56);band.addColorStop(0,'rgba(120,108,96,0)');band.addColorStop(.5,'rgba(176,160,140,.30)');band.addColorStop(1,'rgba(120,108,96,0)');x.fillStyle=band;x.fillRect(-40,H*.28,W+80,H*.3);
-  const sun=x.createRadialGradient(W*.68,H*.43,0,W*.68,H*.43,120);sun.addColorStop(0,'rgba(236,206,150,.35)');sun.addColorStop(1,'rgba(236,206,150,0)');x.fillStyle=sun;x.fillRect(0,0,W,H);x.restore();x.filter='none';
-  grain(x,W,H,.07,11);
-  const m=88;x.fillStyle='#EDE6DA';x.font='400 28px '+SF.en;spaced(x,'MIRACLE BABE',m,m+22,11,'left');x.fillStyle='rgba(237,230,218,.5)';x.font='400 22px '+SF.en;spaced(x,'MIRACLE PARK',m,m+62,9,'left');
-  x.strokeStyle='#D9B56A';x.lineWidth=2;x.strokeRect(W-m-140,m-20,140,60);x.fillStyle='#D9B56A';x.font='400 30px '+SF.en;spaced(x,'N° '+i.no,W-m-70,m+21,4,'center');
-  const z1=fitFont(x,i.first,'300',i.en_?70:98,i.en_?SF.en:SF.zh,i.en_?.04:.16,W-2*m);x.fillStyle='#F6F0E6';x.font='300 '+z1+'px '+(i.en_?SF.en:SF.zh);spaced(x,i.first,m,H-m-160,z1*(i.en_?.04:.16),'left');
-  x.fillStyle='#B9AE9D';x.font=(i.en_?'300 36px '+SF.zh:'400 32px '+SF.en);spaced(x,i.second,m,H-m-90,i.en_?6:9,'left');
-  x.fillStyle='#D9B56A';x.fillRect(m,H-m-54,40,2);if(i.sp){x.fillStyle='#D4CABA';x.font='300 30px '+SF.zh;spaced(x,i.sp,m,H-m+2,2,'left')}}
-const SIGNDIM={b:{cw:512,ch:1536,w:1.1,h:3.3},c:{cw:1024,ch:1024,w:2.3,h:2.3}};
-function drawSign(s){const d=SIGNDIM[SIGNSTYLE];const x=s.cv.getContext('2d');(SIGNSTYLE==='b'?drawSignB:drawSignC)(x,d.cw,d.ch,signInfo(s));s.tex.needsUpdate=true}
-function buildSign(s){const S=SIGN_S;if(s.root){S.remove(s.root);s.root.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.material&&o.material.map!==s.tex&&o.material.map!==glowTex()&&o.material.dispose)o.material.dispose()})}
-  const d=SIGNDIM[SIGNSTYLE];const cv=document.createElement('canvas');cv.width=d.cw;cv.height=d.ch;const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;s.cv=cv;s.tex=tex;drawSign(s);
-  const root=new THREE.Group();const bronze=new THREE.MeshStandardMaterial({color:'#b8894a',metalness:.9,roughness:.38,emissive:'#2a1a06',emissiveIntensity:.3});
-  const trav=new THREE.MeshStandardMaterial({color:'#e8dccb',roughness:.75});
-  const face=(w,h,y,z,opts)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial(Object.assign({map:tex,toneMapped:false},opts||{})));m.position.set(0,y,z);root.add(m);return m};
-  const box=(w,h,dd,px,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),mat);m.position.set(px,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m};
-  const up=(c,sx,sy,y,z,op)=>{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:c,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));g.scale.set(sx,sy,1);g.position.set(0,y,z);root.add(g)};
-  if(SIGNSTYLE==='b'){const y=.3+d.h/2;
-    box(d.w+.5,.14,.62,0,.07,0,trav);box(d.w+.52,.015,.64,0,.145,0,bronze);box(d.w+.06,.16,.16,0,.22,0,bronze);
-    const back=new THREE.MeshPhysicalMaterial({color:'#fffaf4',roughness:.35,transparent:true,opacity:.5,depthWrite:false});box(d.w,d.h,.03,0,y,-.03,back);
-    face(d.w,d.h,y,.0,{transparent:true,depthWrite:false});
-    const clear=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.05,metalness:0,clearcoat:1,transparent:true,opacity:.12,depthWrite:false});box(d.w,d.h,.02,0,y,.05,clear);
-    box(.035,d.h+.06,.12,-d.w/2-.02,y,0,bronze);box(d.w+.06,.03,.12,0,y+d.h/2+.015,0,bronze);
-    up('#ffd9a0',1.6,1.2,.35,.35,.35)}
-  else{const y=.62+d.h/2;
-    box(d.w+.5,.3,.8,0,.15,0,trav);box(d.w+.3,.28,.6,0,.44,0,trav);box(d.w+.32,.012,.62,0,.585,0,bronze);
-    const stone=new THREE.MeshStandardMaterial({color:'#1b1714',roughness:.45,metalness:.15});box(d.w,d.h,.18,0,y,0,stone);
-    [[-1,0],[1,0]].forEach(([k])=>box(.022,d.h+.02,.2,k*(d.w/2+.011),y,0,bronze));box(d.w+.044,.022,.2,0,y+d.h/2+.011,0,bronze);
-    face(d.w,d.h,y,.091);up('#ffcf8a',2.6,.5,.6,.42,.22)}
+/* D — floating 3D letters: each glyph is a solid block (wood face, black sides) built from stacked alpha slices */
+const GLY=new Map();
+function glyph(ch,font,px){const k=ch+'|'+font+'|'+px;if(GLY.has(k))return GLY.get(k);
+  const m=document.createElement('canvas').getContext('2d');m.font=font;const adv=Math.max(px*.12,m.measureText(ch).width);const pad=Math.ceil(px*.08);const W=Math.ceil(adv+pad*2),H=Math.ceil(px*1.3);
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.font=font;x.textBaseline='alphabetic';x.textAlign='left';return[c,x]};
+  const[sc,sx]=mk();sx.fillStyle='#fff';sx.fillText(ch,pad,px*1.02);
+  const[fc,fx]=mk();const r=rand([...ch].reduce((a,c)=>a+c.charCodeAt(0),0)+px);
+  const g=fx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#d9a86e');g.addColorStop(.5,'#c48f55');g.addColorStop(1,'#b07a43');fx.fillStyle=g;fx.fillRect(0,0,W,H);
+  for(let i=0;i<W/2.2;i++){fx.strokeStyle='rgba('+(r()<.55?'110,66,30':'240,200,150')+','+(.08+r()*.18)+')';fx.lineWidth=.6+r()*1.6;fx.beginPath();const y0=r()*H;fx.moveTo(0,y0);fx.bezierCurveTo(W*.3,y0+(r()-.5)*8,W*.7,y0+(r()-.5)*8,W,y0+(r()-.5)*6);fx.stroke()}
+  fx.globalCompositeOperation='destination-in';fx.drawImage(sc,0,0);
+  const tx=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+  const o={face:tx(fc),side:tx(sc),w:W/px,h:H/px,adv:adv/px,pad:pad/px};GLY.set(k,o);return o}
+function sliceGeo(w,h,depth,n){const pos=[],uv=[],idx=[];for(let i=0;i<n;i++){const z=-depth*(i+1)/n,b=i*4;pos.push(-w/2,-h/2,z,w/2,-h/2,z,w/2,h/2,z,-w/2,h/2,z);uv.push(0,0,1,0,1,1,0,1);idx.push(b,b+1,b+2,b,b+2,b+3)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+const SIDEM=new Map(),FACEM=new Map();
+function letter(ch,font,px,size,depth,n){const G=glyph(ch,font,px);const w=G.w*size,h=G.h*size;const grp=new THREE.Group();
+  let fm=FACEM.get(G);if(!fm){fm=new THREE.MeshStandardMaterial({map:G.face,alphaTest:.5,roughness:.72,metalness:0,side:THREE.DoubleSide});FACEM.set(G,fm)}
+  let sm=SIDEM.get(G);if(!sm){sm=new THREE.MeshStandardMaterial({color:'#17120e',alphaMap:G.side,map:G.side,alphaTest:.5,roughness:.6,side:THREE.DoubleSide});sm.color.set('#17120e');SIDEM.set(G,sm)}
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fm);grp.add(f);const sd=new THREE.Mesh(sliceGeo(w,h,depth,n),sm);grp.add(sd);
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(w,h),sm);back.position.z=-depth;grp.add(back);
+  grp.userData.adv=G.adv*size;grp.userData.pad=G.pad*size;grp.userData.w=w;return grp}
+function letterLine(text,font,px,size,depth,n,track,r,jit){const row=new THREE.Group();const ls=[];let x=0;[...text].forEach(c=>{if(c===' '){x+=size*.32+track;return}const L=letter(c,font,px,size,depth,n);L.position.x=x+L.userData.w/2-L.userData.pad;
+    if(jit){L.position.z=(r()-.5)*jit*depth*2.2;L.position.y=(r()-.5)*size*.035;L.rotation.z=(r()-.5)*.035}L.userData.bob=r()*6.28;row.add(L);ls.push(L);x+=L.userData.adv+track});
+  row.children.forEach(L=>L.position.x-=x/2-track/2);row.userData.width=x;return[row,ls]}
+function buildLetters(s,root){const i=signInfo(s);const need=[['700 160px '+SF.zh,i.zh],['400 120px '+SF.en,i.en.toUpperCase()],['500 90px '+SF.zh,i.sp||'']].filter(q=>q[1]&&document.fonts&&!document.fonts.check(q[0],q[1]));
+  if(need.length&&!s.fontWait){s.fontWait=1;Promise.all(need.map(q=>document.fonts.load(q[0],q[1]).catch(()=>0))).then(()=>{need.forEach(q=>[...q[1]].forEach(c=>{for(const k of [...GLY.keys()])if(k.startsWith(c+'|')){const g=GLY.get(k);g.face.dispose();g.side.dispose();FACEM.delete(g);SIDEM.delete(g);GLY.delete(k)}}));s.fontWait=0;if(SIGNSTYLE==='d')buildSign(s)})}const r=rand(ZNO[s.id]*13+7);const fl=new THREE.Group();root.add(fl);const all=[];
+  const zh=letterLine(i.zh,'700 160px '+SF.zh,160,.62,.2,14,.05,r,1);zh[0].position.y=0;fl.add(zh[0]);all.push(...zh[1]);
+  const enT=i.en.toUpperCase();const en=letterLine(enT,'400 120px '+SF.en,120,.24,.09,8,.035,r,1);en[0].position.y=-.6;fl.add(en[0]);all.push(...en[1]);
+  if(i.sp){const sp=letterLine(i.sp,'500 90px '+SF.zh,90,.13,.04,4,.012,r,0);sp[0].position.y=-.95;fl.add(sp[0])}
+  fl.position.y=3.1;s.float=fl;s.letters=all;
+  const sh=document.createElement('canvas');sh.width=256;sh.height=64;const x=sh.getContext('2d');const g=x.createRadialGradient(128,32,4,128,32,120);g.addColorStop(0,'rgba(40,25,12,.45)');g.addColorStop(1,'rgba(40,25,12,0)');x.setTransform(1,0,0,.25,0,24);x.fillStyle=g;x.fillRect(0,0,256,256);
+  const st=new THREE.CanvasTexture(sh);const w=Math.max(zh[0].userData.width,en[0].userData.width)*1.1;const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,1.4),new THREE.MeshBasicMaterial({map:st,transparent:true,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.set(0,.03,-.05);root.add(pl)}
+function animSigns(t){if(SIGNSTYLE!=='d')return;signs.forEach(s=>{if(!s.float)return;s.float.position.y=3.1+Math.sin(t*.8+s.rot)*.06;s.letters.forEach(L=>{L.position.y+=(Math.sin(t*1.1+L.userData.bob)*.012-(L.userData.dy||0));L.userData.dy=Math.sin(t*1.1+L.userData.bob)*.012})})}
+const SIGNDIM={b:{cw:512,ch:1536,w:1.1,h:3.3}};
+function drawSign(s){if(SIGNSTYLE!=='b'||!s.cv)return;drawSignB(s.cv.getContext('2d'),512,1536,signInfo(s));s.tex.needsUpdate=true}
+function buildSign(s){const S=SIGN_S;if(s.root){S.remove(s.root);s.root.traverse(o=>{o.geometry&&o.geometry.dispose()})}s.float=null;s.letters=null;s.cv=null;
+  const root=new THREE.Group();
+  if(SIGNSTYLE==='d')buildLetters(s,root);
+  else{const d=SIGNDIM.b;const cv=document.createElement('canvas');cv.width=d.cw;cv.height=d.ch;const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;s.cv=cv;s.tex=tex;drawSign(s);
+    const bronze=new THREE.MeshStandardMaterial({color:'#b8894a',metalness:.9,roughness:.38,emissive:'#2a1a06',emissiveIntensity:.3});const trav=new THREE.MeshStandardMaterial({color:'#e8dccb',roughness:.75});
+    const face=(w,h,y,z,opts)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial(Object.assign({map:tex,toneMapped:false},opts||{})));m.position.set(0,y,z);root.add(m);return m};
+    const box=(w,h,dd,px,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),mat);m.position.set(px,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m};
+    const y=.3+d.h/2;box(d.w+.5,.14,.62,0,.07,0,trav);box(d.w+.52,.015,.64,0,.145,0,bronze);box(d.w+.06,.16,.16,0,.22,0,bronze);
+    box(d.w,d.h,.03,0,y,-.03,new THREE.MeshPhysicalMaterial({color:'#fffaf4',roughness:.35,transparent:true,opacity:.5,depthWrite:false}));face(d.w,d.h,y,0,{transparent:true,depthWrite:false});
+    box(d.w,d.h,.02,0,y,.05,new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.05,clearcoat:1,transparent:true,opacity:.12,depthWrite:false}));
+    box(.035,d.h+.06,.12,-d.w/2-.02,y,0,bronze);box(d.w+.06,.03,.12,0,y+d.h/2+.015,0,bronze)}
   root.position.set(s.pos[0],0,s.pos[1]);root.rotation.y=s.rot;S.add(root);s.root=root}
 /* place a sign at the zone's entrance, beside the path, turned toward the visitor coming from the plaza */
-function zoneSign(id,ahead,side,sub){if(innerWidth<innerHeight)side=Math.sign(side)*2.5;const z=Z.find(q=>q.id===id);const d=Math.hypot(z.p[0],z.p[1]);const dir=[z.p[0]/d,z.p[1]/d];const p=[dir[0]*(d-ahead),dir[1]*(d-ahead)];
+function zoneSign(id,ahead,side,sub){if(SIGNSTYLE==='d')side*=innerWidth<innerHeight?0:.6;else if(innerWidth<innerHeight)side=Math.sign(side)*2.5;const z=Z.find(q=>q.id===id);const d=Math.hypot(z.p[0],z.p[1]);const dir=[z.p[0]/d,z.p[1]/d];const p=[dir[0]*(d-ahead),dir[1]*(d-ahead)];
   const pos=[p[0]-dir[1]*side,p[1]+dir[0]*side];const cam=[dir[0]*(d-ahead-6),dir[1]*(d-ahead-6)];
-  const rot=Math.atan2(cam[0]-pos[0],cam[1]-pos[1]);const s={id,pos,rot,sub};signs.push(s);buildSign(s);return s}
+  const rot=Math.atan2(cam[0]-pos[0],cam[1]-pos[1]);const s={id,pos,rot,sub,args:[id,ahead,side,sub]};signs.push(s);buildSign(s);return s}
 function setSignStyle(k){SIGNSTYLE=k;try{localStorage.setItem('mb-sign',k)}catch(e){}if(SIGN_S)signs.forEach(buildSign);labels.forEach(l=>{if(l.style!=='plate'){const[a,b]=l.fn();labelCanvas(l.cv,a,b,l.big,l.style);l.tex.needsUpdate=true}});$$('#signpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sign===k))}
 (()=>{const pk=document.getElementById('signpick');if(!pk)return;if(/deploy-preview|localhost|^$/.test(location.hostname)||/[?&]sign=/.test(location.search))pk.hidden=false;pk.addEventListener('click',e=>{const b=e.target.closest('[data-sign]');if(b)setSignStyle(b.dataset.sign)});pk.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sign===SIGNSTYLE))})();
 
@@ -979,7 +994,7 @@ function startWorld(){
   const clickable=[];
   const gfloor=new THREE.Mesh(new THREE.CircleGeometry(28,128),marbleFloor);gfloor.rotation.x=-Math.PI/2;gfloor.position.set(G.x,.025,G.z);gfloor.receiveShadow=true;S.add(gfloor);
   const ginlay=new THREE.Mesh(new THREE.TorusGeometry(28,.07,8,260),gold);ginlay.rotation.x=Math.PI/2;ginlay.position.set(G.x,.035,G.z);S.add(ginlay);
-  SIGN_S=S;zoneSign('gallery',18,-3.6,()=>lang==='en'?'One wall for every Miracle Babe':'每位奇蹟寶貝都有一面牆');
+  SIGN_S=S;ticks.push(()=>animSigns(performance.now()/1000));zoneSign('gallery',18,-3.6,()=>lang==='en'?'One wall for every Miracle Babe':'每位奇蹟寶貝都有一面牆');
   for(let i=0;i<2;i++){const bench=new THREE.Group();const top=shade(new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,.8),new THREE.MeshStandardMaterial({color:'#5a3d26',roughness:.5})));top.position.y=.5;bench.add(top);
     [-1.4,1.4].forEach(x=>{const l=shade(new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.7),gold));l.position.set(x,.25,0);bench.add(l)});bench.position.set(G.x+(i?3:-3),0,G.z+2);bench.rotation.y=i?-.4:.4;S.add(bench)}
   const plateG=new THREE.PlaneGeometry(2.9,.9);
@@ -1003,7 +1018,7 @@ function startWorld(){
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const lo=new THREE.Mesh(new THREE.SphereGeometry(.55,24,12),new THREE.MeshStandardMaterial({color:'#e9a9c3',roughness:.5}));lo.scale.set(1,.32,1);lo.position.set(cz[0]+Math.cos(a)*4.6,.36,cz[1]+Math.sin(a)*4.6);S.add(lo);
     const cu=shade(new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.22,28),new THREE.MeshStandardMaterial({color:'#efe3cf',roughness:.95})));cu.position.set(cz[0]+Math.cos(a+.4)*9,.11,cz[1]+Math.sin(a+.4)*9);S.add(cu)}
   const orb=shade(new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshStandardMaterial({color:'#e2b867',metalness:1,roughness:.12})));orb.position.set(cz[0],2.6,cz[1]);S.add(orb);const orbH=glow('#ffd9a0',4,[cz[0],2.6,cz[1]],.35);
-  grow(cz,1.4,n0calm);zoneSign('calm',13.5,-3.6);
+  grow(cz,1.4,n0calm);zoneSign('calm',12,-3.6);
   /* do-nothing playground */
   const mz=Z[2].p;const n0idle=S.children.length;
   {const pad=shade(new THREE.Mesh(new THREE.CylinderGeometry(9,9.2,.12,96),new THREE.MeshStandardMaterial({map:marbleTex('#efe2cc',3),roughness:.6})));pad.position.set(mz[0],.06,mz[1]);S.add(pad);
@@ -1088,7 +1103,7 @@ function startWorld(){
    const tip=shade(new THREE.Mesh(new THREE.SphereGeometry(.22,16,10),gold));tip.position.set(bz[0],5.7,bz[1]);S.add(tip);
    const ped=shade(new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,1.1,24),travertine));ped.position.set(bz[0],1.15,bz[1]);S.add(ped);
    const horn=shade(new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.08,0],[.1,.5],[.2,.9],[.45,1.15],[.62,1.25]].map(p=>new THREE.Vector2(...p)),32),gold));horn.material=horn.material.clone();horn.material.side=THREE.DoubleSide;horn.position.set(bz[0],1.7,bz[1]);horn.rotation.z=-.7;horn.userData={open:'music'};S.add(horn);clickable.push(horn)}
-  grow(bz,1.4,n0music);zoneSign('music',11,-3.6,()=>spLine('music')||(lang==='en'?'Music by Miracle Babes':'奇蹟寶貝的音樂'));
+  grow(bz,1.4,n0music);zoneSign('music',11,-5.2,()=>spLine('music')||(lang==='en'?'Music by Miracle Babes':'奇蹟寶貝的音樂'));
   const notes=[];{const nc=document.createElement('canvas');nc.width=nc.height=128;const x=nc.getContext('2d');x.fillStyle='#fff';x.font='96px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('♪',64,70);const nt=new THREE.CanvasTexture(nc);
    for(let i=0;i<7;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:nt,color:['#ffd27a','#ffc0d0','#fff2d6'][i%3],transparent:true,opacity:0,depthWrite:false}));sp.scale.set(.7,.7,1);sp.userData={t:i/7};S.add(sp);notes.push(sp)}}
   /* unicorn: the park's pet */
