@@ -134,6 +134,10 @@ body.simple .corridor{display:none}body.simple .static-grid{display:block}
 #world{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .hud{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px}
 .hud button,.pad button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(184,134,43,.4);background:rgba(255,253,248,.88);color:var(--ink);font:700 14px var(--sans);cursor:pointer;backdrop-filter:blur(6px)}
+.signpick{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:999px;background:rgba(20,17,14,.82);color:#EDE6DA;font:400 13px var(--sans);letter-spacing:.12em;backdrop-filter:blur(6px)}
+.signpick button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(217,181,106,.5);background:transparent;color:#EDE6DA;font:400 14px var(--sans);letter-spacing:.08em;cursor:pointer}
+.signpick button[aria-pressed=true]{background:#D9B56A;color:#14110E;border-color:#D9B56A}
+@media(max-width:700px){.signpick{bottom:auto;top:110px}}
 .pad{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:14px;display:grid;grid-template-columns:repeat(3,52px);gap:6px}
 .pad button{min-width:52px;min-height:52px;padding:0;border-radius:14px;font-size:20px}
 .pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
@@ -409,6 +413,7 @@ body.simple .gate{display:none}
     </div>
     <div class="zcard" id="zcard" hidden aria-live="polite"></div>
     <button type="button" class="sndbtn" id="sndBtn" aria-pressed="false">♪ 聲音：關</button><div class="nowp" id="nowp" hidden></div>
+    <div class="signpick" id="signpick" hidden role="group" aria-label="招牌風格預覽"><span>招牌風格</span><button type="button" data-sign="a">A 精品</button><button type="button" data-sign="b">B 藝術館</button><button type="button" data-sign="c">C 唱片</button></div>
   </div>
   <div class="wrap plist">
     <h2 data-t="plistT" style="font-size:28px"></h2>
@@ -804,10 +809,63 @@ function labelCanvas(cv,title,sub,big,style){const x=cv.getContext('2d');const W
     x.strokeStyle='rgba(90,60,20,.55)';x.lineWidth=3;rrect(x,14,14,W-28,H-28,6);x.stroke();x.textAlign='center';x.fillStyle='#2B2118';
     x.font='400 '+(big?50:42)+'px "Tenor Sans","Chiron Hei HK",sans-serif';x.fillText(title,W/2,sub?H*.48:H*.6,W-50);
     if(sub){x.fillStyle='#4A3315';x.font='500 28px "Noto Sans TC",sans-serif';x.fillText(sub,W/2,H*.78,W-50)}return}
-  x.fillStyle='rgba(30,22,16,.86)';rrect(x,4,4,W-8,H-8,22);x.fill();x.strokeStyle='rgba(227,167,47,.9)';x.lineWidth=3;rrect(x,12,12,W-24,H-24,16);x.stroke();
-  x.textAlign='center';x.fillStyle='#F6E3B4';x.font='400 '+(big?52:42)+'px "Tenor Sans","Chiron Hei HK",sans-serif';x.fillText(title,W/2,sub?H*.5:H*.62,W-40);
-  if(sub){x.fillStyle='#E3B868';x.font='500 28px "Noto Sans TC",sans-serif';x.fillText(sub,W/2,H*.8,W-40)}}
-function relabel3D(){labels.forEach(l=>{const[a,b]=l.fn();labelCanvas(l.cv,a,b,l.big,l.style);l.tex.needsUpdate=true})}
+  const st=SIGNSTYLE,ttl=big?54:44;
+  if(st==='a'){x.fillStyle='#F6F0E4';x.fillRect(6,6,W-12,H-12);x.strokeStyle='#B8924A';x.lineWidth=2;x.strokeRect(20,20,W-40,H-40);x.fillStyle='#231B14'}
+  else if(st==='b'){x.fillStyle='rgba(255,252,246,.6)';x.fillRect(6,6,W-12,H-12);x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.strokeRect(6,6,W-12,H-12);x.fillStyle='#231B14'}
+  else{x.fillStyle='#14110E';x.fillRect(6,6,W-12,H-12);x.fillStyle='#F4EEE4'}
+  const z=fitFont(x,title,'300',ttl,SF.zh,.12,W-80);x.font='300 '+z+'px '+(/[\u4e00-\u9fff]/.test(title)?SF.zh:SF.en);spaced(x,title,W/2,sub?H*.5:H*.6,z*.12,'center');
+  if(sub){x.fillStyle=st==='c'?'#D9B56A':'#7A6040';x.font='300 24px '+SF.zh;spaced(x,sub,W/2,H*.78,2,'center')}}
+function relabel3D(){labels.forEach(l=>{const[a,b]=l.fn();labelCanvas(l.cv,a,b,l.big,l.style);l.tex.needsUpdate=true});signs.forEach(q=>q.cv&&drawSign(q))}
+/* zone signage: three candidate styles (A Maison / B Pavilion / C Record) */
+let SIGNSTYLE=(()=>{const m=/[?&]sign=([abc])/i.exec(location.search);if(m)return m[1].toLowerCase();try{const s=localStorage.getItem('mb-sign');if(/^[abc]$/.test(s||''))return s}catch(e){}return 'a'})();
+const signs=[];let SIGN_S=null;
+const ZNO={gate:'00',gallery:'01',calm:'02',idle:'03',wish:'04',music:'05'};
+const SF={en:'"Tenor Sans","Chiron Hei HK",sans-serif',zh:'"Chiron Hei HK","Noto Sans TC",sans-serif'};
+function spaced(x,s,X,Y,sp,align){const ch=[...s];const w=ch.reduce((a,c)=>a+x.measureText(c).width,0)+sp*(ch.length-1);let px=align==='center'?X-w/2:align==='right'?X-w:X;x.textAlign='left';ch.forEach(c=>{x.fillText(c,px,Y);px+=x.measureText(c).width+sp});return w}
+function fitFont(x,s,weight,size,fam,sp,maxW){let z=size;do{x.font=weight+' '+z+'px '+fam;const w=[...s].reduce((a,c)=>a+x.measureText(c).width,0)+sp*z*([...s].length-1);if(w<=maxW)break;z-=2}while(z>12);return z}
+function signInfo(s){const en=lang==='en';const zh=ZS[s.id].zh,EN=ZS[s.id].en;const sp=s.sub?s.sub():spLine(s.id);return{no:ZNO[s.id]||'',zh,en:EN,first:en?EN:zh,second:en?zh:EN.toUpperCase(),sp,en_:en}}
+/* A — Maison: ivory card, hairline gold frame, wide tracking (Hermès / Cartier exhibition wall text) */
+function drawSignA(x,W,H,i){x.clearRect(0,0,W,H);x.fillStyle='#F6F0E4';x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(214,190,150,.18)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='#B8924A';x.lineWidth=2;x.strokeRect(34,34,W-68,H-68);
+  x.fillStyle='#9A7A3E';x.font='400 30px '+SF.en;spaced(x,'N° '+i.no,W/2,110,10,'center');
+  x.fillStyle='#231B14';const z1=fitFont(x,i.zh,'300',i.en_?54:92,SF.zh,.32,W-180);x.font='300 '+z1+'px '+SF.zh;
+  if(i.en_){const z2=fitFont(x,i.en.toUpperCase(),'400',58,SF.en,.18,W-160);x.font='400 '+z2+'px '+SF.en;spaced(x,i.en.toUpperCase(),W/2,H*.47,z2*.18,'center');x.font='300 '+z1+'px '+SF.zh;x.fillStyle='#5C4A36';spaced(x,i.zh,W/2,H*.47+z1+40,z1*.32,'center')}
+  else{spaced(x,i.zh,W/2,H*.47,z1*.32,'center');x.fillStyle='#5C4A36';x.font='400 32px '+SF.en;spaced(x,i.en.toUpperCase(),W/2,H*.47+78,9,'center')}
+  x.fillStyle='#B8924A';x.fillRect(W/2-28,H*.47+112+(i.en_?z1-20:0),56,2);
+  if(i.sp){x.fillStyle='#7A6040';x.font='300 32px '+SF.zh;spaced(x,i.sp,W/2,H-84,3,'center')}}
+/* B — Pavilion: frosted glass blade, vertical Chinese, small Latin caption (Serpentine Pavilion / Fondation Louis Vuitton) */
+function drawSignB(x,W,H,i){x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,255,255,.82)');g.addColorStop(.5,'rgba(250,244,236,.7)');g.addColorStop(1,'rgba(255,236,230,.8)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=4;x.strokeRect(2,2,W-4,H-4);
+  x.fillStyle='#231B14';x.font='400 34px '+SF.en;spaced(x,i.no,W/2,120,6,'center');x.fillRect(W/2-1,150,2,60);
+  const ch=[...i.zh];const top=270,bottom=H-470;const step=Math.min(150,(bottom-top)/ch.length);x.font='300 '+Math.round(step*.78)+'px '+SF.zh;x.textAlign='center';ch.forEach((c,k)=>x.fillText(c,W/2,top+step*(k+.8)));
+  x.save();x.translate(W/2,H-230);x.font='400 32px '+SF.en;x.fillStyle='#4A3A2A';const words=i.en.toUpperCase().split(' ');let y=-150;const lines=[];let cur='';words.forEach(w=>{const tt=cur?cur+' '+w:w;if([...tt].length>14&&cur){lines.push(cur);cur=w}else cur=tt});lines.push(cur);lines.forEach(l=>{spaced(x,l,0,y,6,'center');y+=46});
+  if(i.sp){x.font='300 30px '+SF.zh;x.fillStyle='#6A5640';const s=i.sp.replace(/^(冠名：|Named by )/,'');spaced(x,i.en_?'NAMED BY':'冠名',0,y+44,6,'center');x.fillStyle='#231B14';spaced(x,s,0,y+90,2,'center')}x.restore()}
+/* C — Record: black slab, ECM-style emptiness, thin gold cartouche (ECM Records sleeves / Deutsche Grammophon) */
+function drawSignC(x,W,H,i){x.clearRect(0,0,W,H);x.fillStyle='#1B1713';x.fillRect(0,0,W,H);
+  const m=84;x.fillStyle='#EDE6DA';x.font='400 30px '+SF.en;spaced(x,'MIRACLE BABE',m,m+22,10,'left');
+  x.strokeStyle='#D9B56A';x.lineWidth=2;x.strokeRect(W-m-140,m-22,140,62);x.fillStyle='#D9B56A';x.font='400 30px '+SF.en;spaced(x,'N° '+i.no,W-m-70,m+20,4,'center');
+  const z1=fitFont(x,i.first,'300',i.en_?70:96,i.en_?SF.en:SF.zh,i.en_?.04:.14,W-2*m);x.fillStyle='#F4EEE4';x.font='300 '+z1+'px '+(i.en_?SF.en:SF.zh);spaced(x,i.first,m,H-m-156,z1*(i.en_?.04:.14),'left');
+  x.fillStyle='#B3A897';x.font=(i.en_?'300 36px '+SF.zh:'400 32px '+SF.en);spaced(x,i.second,m,H-m-86,i.en_?6:8,'left');
+  x.fillStyle='#D9B56A';x.fillRect(m,H-m-52,40,2);if(i.sp){x.fillStyle='#CFC5B5';x.font='300 32px '+SF.zh;spaced(x,i.sp,m,H-m+2,2,'left')}}
+const SIGNDIM={a:{cw:1024,ch:680,w:3,h:1.99},b:{cw:512,ch:1536,w:1.1,h:3.3},c:{cw:1024,ch:1024,w:2.3,h:2.3}};
+function drawSign(s){const d=SIGNDIM[SIGNSTYLE];const x=s.cv.getContext('2d');({a:drawSignA,b:drawSignB,c:drawSignC})[SIGNSTYLE](x,d.cw,d.ch,signInfo(s));s.tex.needsUpdate=true}
+function buildSign(s){const S=SIGN_S;if(s.root){S.remove(s.root);s.root.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.map!==s.tex&&o.material.dispose&&o.material.dispose()})}
+  const d=SIGNDIM[SIGNSTYLE];const cv=document.createElement('canvas');cv.width=d.cw;cv.height=d.ch;const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;s.cv=cv;s.tex=tex;drawSign(s);
+  const root=new THREE.Group();const brass=new THREE.MeshStandardMaterial({color:'#cfa458',metalness:.85,roughness:.32,emissive:'#3a2508',emissiveIntensity:.25});
+  const face=(w,h,y,z,opts)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial(Object.assign({map:tex,toneMapped:false},opts||{})));m.position.set(0,y,z);root.add(m);return m};
+  const box=(w,h,dd,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),mat);m.position.set(0,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m};
+  if(SIGNSTYLE==='a'){const y=1.3+d.h/2;box(d.w+.07,d.h+.07,.05,y,0,brass);face(d.w,d.h,y,.027);[-1,1].forEach(k=>{const leg=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,1.33,12),brass);leg.position.set(k*d.w*.36,.665,0);leg.castShadow=true;root.add(leg);const ft=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.04,24),brass);ft.position.set(k*d.w*.36,.02,0);root.add(ft)})}
+  else if(SIGNSTYLE==='b'){const y=.12+d.h/2;const gm=new THREE.MeshPhysicalMaterial({color:'#fff8f0',metalness:0,roughness:.15,transmission:0,transparent:true,opacity:.35,depthWrite:false});box(d.w,d.h,.04,y,0,gm);face(d.w,d.h,y,.022,{transparent:true,depthWrite:false});box(d.w+.1,.12,.3,.06,0,brass)}
+  else{const stone=new THREE.MeshStandardMaterial({color:'#1a1613',roughness:.55,metalness:.1});const y=.45+d.h/2;box(d.w+.06,d.h+.06,.16,y,0,stone);face(d.w,d.h,y,.082);box(d.w+.24,.42,.5,.21,0,new THREE.MeshStandardMaterial({color:'#e9e0d2',roughness:.7}));box(d.w+.26,.02,.52,.43,0,brass)}
+  root.position.set(s.pos[0],0,s.pos[1]);root.rotation.y=s.rot;S.add(root);s.root=root}
+/* place a sign at the zone's entrance, beside the path, turned toward the visitor coming from the plaza */
+function zoneSign(id,ahead,side,sub){let p,dir;if(id==='gate'){p=[0,-3];dir=[0,1]}else{const z=Z.find(q=>q.id===id);const d=Math.hypot(z.p[0],z.p[1]);dir=[z.p[0]/d,z.p[1]/d];p=[dir[0]*(d-ahead),dir[1]*(d-ahead)]}
+  const nx=-dir[1],nz=dir[0];const pos=[p[0]+nx*side,p[1]+nz*side];const cam=id==='gate'?[0,12]:[dir[0]*(Math.hypot(...Z.find(q=>q.id===id).p)-(ahead+6)),dir[1]*(Math.hypot(...Z.find(q=>q.id===id).p)-(ahead+6))];
+  const rot=Math.atan2(cam[0]-pos[0],cam[1]-pos[1]);const s={id,pos,rot,sub};signs.push(s);buildSign(s);return s}
+function setSignStyle(k){SIGNSTYLE=k;try{localStorage.setItem('mb-sign',k)}catch(e){}if(SIGN_S)signs.forEach(buildSign);labels.forEach(l=>{if(l.style!=='plate'){const[a,b]=l.fn();labelCanvas(l.cv,a,b,l.big,l.style);l.tex.needsUpdate=true}});$$('#signpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sign===k))}
+(()=>{const pk=document.getElementById('signpick');if(!pk)return;if(/deploy-preview|localhost|^$/.test(location.hostname)||/[?&]sign=/.test(location.search))pk.hidden=false;pk.addEventListener('click',e=>{const b=e.target.closest('[data-sign]');if(b)setSignStyle(b.dataset.sign)});pk.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sign===SIGNSTYLE))})();
+
 function marbleTex(base,rep){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,1024,1024);const r=rand(9);
   for(let k=0;k<90;k++){const gv=r()<.35;x.strokeStyle='rgba('+(gv?'196,140,40':'112,86,62')+','+(gv?.18+r()*.25:.07+r()*.16)+')';x.lineWidth=gv?.8+r()*1.8:.4+r()*2.6;x.beginPath();let px=r()*1024,py=r()*1024;x.moveTo(px,py);for(let i=0;i<8;i++){px+=(r()-.5)*260;py+=(r()-.3)*160;x.quadraticCurveTo(px+(r()-.5)*90,py+(r()-.5)*90,px,py)}x.stroke()}
   x.strokeStyle='rgba(110,90,70,.22)';x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*256,0);x.lineTo(i*256,1024);x.stroke();x.beginPath();x.moveTo(0,i*256);x.lineTo(1024,i*256);x.stroke()}
@@ -886,7 +944,7 @@ function startWorld(){
   const clickable=[];
   const gfloor=new THREE.Mesh(new THREE.CircleGeometry(19,96),marbleFloor);gfloor.rotation.x=-Math.PI/2;gfloor.position.set(G.x,.025,G.z);gfloor.receiveShadow=true;S.add(gfloor);
   const ginlay=new THREE.Mesh(new THREE.TorusGeometry(19,.07,8,200),gold);ginlay.rotation.x=Math.PI/2;ginlay.position.set(G.x,.035,G.z);S.add(ginlay);
-  label(()=>[zname('gallery'),lang==='en'?'One wall for every Miracle Babe':'每位奇蹟寶貝都有一面牆'],[G.x,5.6,G.z+9],6.2);
+  SIGN_S=S;zoneSign('gallery',6,-3.6,()=>lang==='en'?'One wall for every Miracle Babe':'每位奇蹟寶貝都有一面牆');
   for(let i=0;i<2;i++){const bench=new THREE.Group();const top=shade(new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,.8),new THREE.MeshStandardMaterial({color:'#5a3d26',roughness:.5})));top.position.y=.5;bench.add(top);
     [-1.4,1.4].forEach(x=>{const l=shade(new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.7),gold));l.position.set(x,.25,0);bench.add(l)});bench.position.set(G.x+(i?3:-3),0,G.z+2);bench.rotation.y=i?-.4:.4;S.add(bench)}
   const plateG=new THREE.PlaneGeometry(2.9,.9);
@@ -910,7 +968,7 @@ function startWorld(){
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const lo=new THREE.Mesh(new THREE.SphereGeometry(.55,24,12),new THREE.MeshStandardMaterial({color:'#e9a9c3',roughness:.5}));lo.scale.set(1,.32,1);lo.position.set(cz[0]+Math.cos(a)*4.6,.36,cz[1]+Math.sin(a)*4.6);S.add(lo);
     const cu=shade(new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.22,28),new THREE.MeshStandardMaterial({color:'#efe3cf',roughness:.95})));cu.position.set(cz[0]+Math.cos(a+.4)*9,.11,cz[1]+Math.sin(a+.4)*9);S.add(cu)}
   const orb=shade(new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshStandardMaterial({color:'#e2b867',metalness:1,roughness:.12})));orb.position.set(cz[0],2.6,cz[1]);S.add(orb);const orbH=glow('#ffd9a0',4,[cz[0],2.6,cz[1]],.35);
-  label(()=>[zname('calm'),spLine('calm')],[cz[0],6,cz[1]-1],5);
+  zoneSign('calm',8.2,-3.6);
   /* do-nothing playground */
   const mz=Z[2].p;
   {const pad=shade(new THREE.Mesh(new THREE.CylinderGeometry(9,9.2,.12,96),new THREE.MeshStandardMaterial({map:marbleTex('#efe2cc',3),roughness:.6})));pad.position.set(mz[0],.06,mz[1]);S.add(pad);
@@ -927,7 +985,7 @@ function startWorld(){
    const bar=shade(new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.8,12),gold));bar.rotation.z=Math.PI/2;bar.position.y=3.4;sw.add(bar);
    const swing=new THREE.Group();swing.position.y=3.4;sw.add(swing);[-.45,.45].forEach(x=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,2.6,6),new THREE.MeshStandardMaterial({color:'#6b4528',roughness:.8}));r.position.set(x,-1.3,0);swing.add(r)});
    const seat=shade(new THREE.Mesh(new THREE.BoxGeometry(1.1,.08,.45),new THREE.MeshStandardMaterial({color:'#6b4528',roughness:.6})));seat.position.y=-2.6;swing.add(seat);sw.userData.swing=swing;idleSwing=swing}
-  label(()=>[zname('idle'),spLine('idle')],[mz[0],5.4,mz[1]-1],5);
+  zoneSign('idle',5.5,-3.6);
   /* wishing trees */
   const wz=Z[3].p;const suns=[];
   const treeDefs=[{id:'gold',c:'#d4a24c',m:.85,r:.3,p:[wz[0]-2,wz[1]-3.5],h:7.2},{id:'pink',c:'#e9a2b6',m:.25,r:.35,p:[wz[0]+3.5,wz[1]+1],h:5.8},{id:'silver',c:'#d3d6db',m:.9,r:.25,p:[wz[0]-3.2,wz[1]+4],h:5.4}];
@@ -945,7 +1003,7 @@ function startWorld(){
     const h=glow(mine?'#fff1c8':'#ffc870',mine?1.8:1.3,[s.position.x,y,s.position.z],.85);suns.push({s,h,p:Math.random()*6});return s}
   SAMPLE_SUNS.forEach(w=>addSun(L(w.t),w.tree,false,L(w.by)));
   mySuns().forEach(w=>addSun(w.t,w.tree,true,''));
-  label(()=>[zname('wish'),spLine('wish')],[wz[0],8.6,wz[1]],5);
+  zoneSign('wish',6,-3.6);
   /* bandstand */
   const bz=Z[4].p;
   {const base=shade(new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.6,64),travertine));base.position.set(bz[0],.3,bz[1]);S.add(base);
@@ -956,7 +1014,7 @@ function startWorld(){
    const tip=shade(new THREE.Mesh(new THREE.SphereGeometry(.22,16,10),gold));tip.position.set(bz[0],5.7,bz[1]);S.add(tip);
    const ped=shade(new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,1.1,24),travertine));ped.position.set(bz[0],1.15,bz[1]);S.add(ped);
    const horn=shade(new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.08,0],[.1,.5],[.2,.9],[.45,1.15],[.62,1.25]].map(p=>new THREE.Vector2(...p)),32),gold));horn.material=horn.material.clone();horn.material.side=THREE.DoubleSide;horn.position.set(bz[0],1.7,bz[1]);horn.rotation.z=-.7;horn.userData={open:'music'};S.add(horn);clickable.push(horn)}
-  label(()=>[zname('music'),spLine('music')||(lang==='en'?'Music by Miracle Babes':'奇蹟寶貝的音樂')],[bz[0],7,bz[1]],5);
+  zoneSign('music',6,-3.6,()=>spLine('music')||(lang==='en'?'Music by Miracle Babes':'奇蹟寶貝的音樂'));
   const notes=[];{const nc=document.createElement('canvas');nc.width=nc.height=128;const x=nc.getContext('2d');x.fillStyle='#fff';x.font='96px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('♪',64,70);const nt=new THREE.CanvasTexture(nc);
    for(let i=0;i<7;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:nt,color:['#ffd27a','#ffc0d0','#fff2d6'][i%3],transparent:true,opacity:0,depthWrite:false}));sp.scale.set(.7,.7,1);sp.userData={t:i/7};S.add(sp);notes.push(sp)}}
   /* unicorn: the park's pet */
@@ -1042,7 +1100,7 @@ function startWorld(){
     if(near!==zcur)showZone(near);
     comp.render();requestAnimationFrame(loop)}
   W3={running:true,loop,cam,addSun};
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relabel3D);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relabel3D);if(document.fonts&&document.fonts.load)Promise.all(["300 40px \"Chiron Hei HK\"","400 40px \"Chiron Hei HK\"","400 40px \"Tenor Sans\"","300 40px \"Noto Sans TC\""].map(f=>document.fonts.load(f,"奇蹟寶貝無所事遊樂場MB").catch(()=>0))).then(relabel3D);
   loop();
 }
 let glowT=null;function glowTex(){if(glowT)return glowT;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);glowT=new THREE.CanvasTexture(c);return glowT}
@@ -1052,7 +1110,7 @@ function showZone(id,force){zcur=id;const el=$('#zcard');if(!id){el.hidden=true;
 function teleport(id){if(!W3)return;const cam=W3.cam;let p,look;
   if(id==='gate'){p=[0,12];look=[0,0]}
   else if(/^wall/.test(id)){const i=+id.slice(4);const w=wallPos(i);const f=.62;p=[G.x+(w.x-G.x)*f,G.z+(w.z-G.z)*f];look=[w.x,w.z]}
-  else{const z=Z.find(q=>q.id===id);const d=Math.hypot(z.p[0],z.p[1]);const back=id==='gallery'?0:12;p=[z.p[0]*(1-back/d)*(id==='gallery'?.62:1),z.p[1]*(1-back/d)*(id==='gallery'?.62:1)];look=id==='gallery'?[G.x,G.z-WR]:z.p}
+  else{const z=Z.find(q=>q.id===id);const d=Math.hypot(z.p[0],z.p[1]);const back=id==='gallery'?0:id==='calm'?14.5:12;p=[z.p[0]*(1-back/d)*(id==='gallery'?.62:1),z.p[1]*(1-back/d)*(id==='gallery'?.62:1)];look=id==='gallery'?[G.x,G.z-WR]:z.p}
   cam.position.set(p[0],1.7,p[1]);yaw=Math.atan2(-(look[0]-p[0]),-(look[1]-p[1]));pitch=-.04}
 addEventListener('keydown',e=>{if(current!=='park'||!scrim.hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','shift'].includes(k)){keys[k]=true;if(k.startsWith('arrow'))e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
