@@ -826,10 +826,10 @@ function startWorld(){
   const cam=new THREE.PerspectiveCamera(60,1,.1,400);cam.rotation.order='YXZ';cam.position.set(0,1.7,16);
   const sky=new THREE.Mesh(new THREE.SphereGeometry(200,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
     vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec3 p;void main(){float h=p.y;vec3 hor=vec3(.96,.72,.45);vec3 mid=vec3(.74,.48,.38);vec3 top=vec3(.2,.17,.3);vec3 c=mix(hor,mid,smoothstep(0.,.22,h));c=mix(c,top,smoothstep(.22,.95,h));float s=pow(max(dot(p,normalize(vec3(-.6,.12,-.8))),0.),60.);c+=vec3(1.,.8,.5)*s*.8;gl_FragColor=vec4(c,1.);}'}));
+    uniforms:{uN:{value:0}},fragmentShader:'uniform float uN;varying vec3 p;void main(){float h=p.y;vec3 hor=vec3(.96,.72,.45);vec3 mid=vec3(.74,.48,.38);vec3 top=vec3(.2,.17,.3);vec3 c=mix(hor,mid,smoothstep(0.,.22,h));c=mix(c,top,smoothstep(.22,.95,h));float s=pow(max(dot(p,normalize(vec3(-.6,.12,-.8))),0.),60.);c+=vec3(1.,.8,.5)*s*.8;vec3 n=mix(vec3(.22,.12,.15),vec3(.06,.05,.11),smoothstep(0.,.22,h));n=mix(n,vec3(.012,.012,.035),smoothstep(.22,.85,h));gl_FragColor=vec4(mix(c,n,uN),1.);}'}));
   S.add(sky);
   {const es=new THREE.Scene();const g=new THREE.SphereGeometry(40,32,16);const top=new THREE.Color('#6e5840'),mid=new THREE.Color('#7a5630'),bot=new THREE.Color('#140d08'),c=new THREE.Color(),cols=[];const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i)/40;if(y>0)c.copy(mid).lerp(top,Math.pow(y,.6));else c.copy(mid).lerp(bot,Math.min(1,-y*3));cols.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));es.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));const m=new THREE.Mesh(new THREE.SphereGeometry(4,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,2.3,1.3)}));m.position.set(-20,14,-26);es.add(m);const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(es,.04).texture;pm.dispose()}
-  S.add(new THREE.HemisphereLight('#ffe6c4','#5a3f28',.45));
+  const hemi=new THREE.HemisphereLight('#ffe6c4','#5a3f28',.45);S.add(hemi);
   const sun=new THREE.DirectionalLight('#ffcf94',1.55);sun.position.set(-30,38,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
   {const c=sun.shadow.camera;c.left=c.bottom=-52;c.right=c.top=52;c.near=1;c.far=140}sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;S.add(sun);
   const marbleFloor=new THREE.MeshPhysicalMaterial({map:marbleTex('#e2cfae',7),roughness:.25,clearcoat:.75,clearcoatRoughness:.12});
@@ -979,12 +979,8 @@ function startWorld(){
    uni.traverse(o=>{if(o.isMesh){o.userData={pet:1};clickable.push(o)}})}
   const U={st:'walk',tgt:new THREE.Vector3(14,0,10),t:0,spd:0,ph:0};
   function uniPick(){const a=Math.random()*6.28,d=14+Math.random()*36;U.tgt.set(Math.cos(a)*d,0,Math.sin(a)*d);const r=Math.random();U.st=r<.22?'run':'walk'}
-  /* fireworks */
-  const fw=[];const fwPal=[['#ffb340','#ffe2a0'],['#ff6f9f','#ffc2d6'],['#b77cff','#ffcf7a'],['#ff9a4a','#ffd27a']];let fwNext=3;
-  function burst(){const a=Math.atan2(-Math.sin(yaw),-Math.cos(yaw))+(Math.random()-.5)*1.5,d=45+Math.random()*25;const c=new THREE.Vector3(cam.position.x+Math.sin(a)*d,15+Math.random()*10,cam.position.z+Math.cos(a)*d);const N=mobile?90:160;const pos=new Float32Array(N*3),col=new Float32Array(N*3),vel=[];const pl=fwPal[Math.floor(Math.random()*fwPal.length)];const c1=new THREE.Color(pl[0]),c2=new THREE.Color(pl[1]);
-    for(let i=0;i<N;i++){pos.set([c.x,c.y,c.z],i*3);const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(.22+Math.random()*.1);vel.push(v);const cc=Math.random()<.7?c1:c2;col.set([cc.r,cc.g,cc.b],i*3)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
-    const p=new THREE.Points(g,new THREE.PointsMaterial({map:GL,size:1.5,vertexColors:true,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));S.add(p);fw.push({p,vel,life:0})}
+  /* fireworks: Japanese hanabi, see makeHanabi() */
+  const FW=reduce?null:makeHanabi(S,R,mobile);let lastN=-1;const nightFog=new THREE.Color('#1c1218');
 
   /* cypress and topiary */
   /* Italian stone pines and olive trees, in warm golden-hour tones */
@@ -1030,8 +1026,7 @@ function startWorld(){
     cam.rotation.set(pitch,yaw,0);t3+=.016;
     if(!reduce){kin.rotation.y+=.003;kin.position.y=2.1+Math.sin(t3*.6+1)*.1;ribbons.forEach(m=>m.uniforms.t.value=t3);orbs.forEach(o=>{o.position.y=o.userData.y+Math.sin(t3*o.userData.s+o.userData.p)*.4});orb.position.y=2.6+Math.sin(t3*.9)*.18;orbH.position.y=orb.position.y;if(idleSwing)idleSwing.rotation.x=Math.sin(t3*1.1)*.32;suns.forEach(o=>{const k=1+Math.sin(t3*2.2+o.p)*.15;o.s.scale.setScalar(k)});
       notes.forEach(n=>{n.userData.t=(n.userData.t+.0025)%1;const f=n.userData.t,a2=f*9+n.id;n.position.set(bz[0]+Math.cos(a2)*(1+f*2),2+f*4.5,bz[1]+Math.sin(a2)*(1+f*2));n.material.opacity=Math.sin(Math.PI*f)*(musicOn?.95:.4)});
-      fwNext-=.016;if(fwNext<=0){burst();fwNext=5+Math.random()*9}
-      for(let i=fw.length-1;i>=0;i--){const f=fw[i];f.life+=.016;const pa=f.p.geometry.attributes.position;for(let k=0;k<f.vel.length;k++){const v=f.vel[k];v.y-=.0032;v.multiplyScalar(.984);pa.array[k*3]+=v.x;pa.array[k*3+1]+=v.y;pa.array[k*3+2]+=v.z}pa.needsUpdate=true;f.p.material.opacity=Math.max(0,1-f.life/2.6);if(f.life>2.6){S.remove(f.p);f.p.geometry.dispose();f.p.material.dispose();fw.splice(i,1)}}
+      if(FW){FW.update(cam,yaw);const nn=FW.night();if(nn!==lastN){lastN=nn;sky.material.uniforms.uN.value=nn;R.toneMappingExposure=.74*(1-.55*nn);sun.intensity=1.55*(1-.7*nn);hemi.intensity=.45*(1-.55*nn);S.fog.color.set('#b07a45').lerp(nightFog,nn)}}
       motes.rotation.y+=.0003}
     {U.t-=.016;if(U.st==='graze'||U.st==='idle'){U.spd*=.9;if(U.t<=0)uniPick()}else{const dx=U.tgt.x-uni.position.x,dz=U.tgt.z-uni.position.z,dist=Math.hypot(dx,dz);const want=U.st==='run'?.1:.032;U.spd+=(want-U.spd)*.04;let da=Math.atan2(dx,dz)-uni.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));uni.rotation.y+=da*.05;uni.position.x+=Math.sin(uni.rotation.y)*U.spd;uni.position.z+=Math.cos(uni.rotation.y)*U.spd;if(dist<1.5){U.st=Math.random()<.6?'graze':'idle';U.t=3+Math.random()*5}}
      U.ph+=U.spd*2.6;legs.forEach((l,i)=>l.rotation.x=Math.sin(U.ph+(i===0||i===3?0:Math.PI))*Math.min(.75,U.spd*9));uni.position.y=Math.abs(Math.sin(U.ph))*U.spd*1.4;
@@ -1044,6 +1039,118 @@ function startWorld(){
   W3={running:true,loop,cam,addSun};
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relabel3D);
   loop();
+}
+/* ===== Hanabi: Japanese-style fireworks. Every spark's flight is solved on the GPU (drag + gravity + wind), so a whole shell is scheduled once at launch and costs no per-frame CPU. ===== */
+function makeHanabi(S,R,mobile){
+  const MAX=mobile?2600:6400,H=mobile?8:12,t0=performance.now(),now=()=>(performance.now()-t0)/1000;
+  const WIND=[.7,0,.25],names=['iA','iB','iC','iD','iE','iF'],buf={},att={};
+  names.forEach(n=>{buf[n]=new Float32Array(MAX*4);att[n]=new THREE.InstancedBufferAttribute(buf[n],4);att[n].setUsage(THREE.DynamicDrawUsage)});
+  for(let i=0;i<MAX;i++)buf.iA[i*4+3]=-1e5;
+  const U={uT:{value:0},uWind:{value:new THREE.Vector3(...WIND)},uRes:{value:new THREE.Vector2(1,1)}};
+  const common=`uniform float uT;uniform vec3 uWind;uniform vec2 uRes;attribute vec4 iA,iB,iC,iD,iE,iF;
+    vec3 fpos(float t){float k=iC.x;vec3 dr=uWind-vec3(0.,iC.y/k,0.);return iA.xyz+dr*t+(iB.xyz-dr)*(1.-exp(-k*t))/k;}
+    float fbright(float t){float L=iB.w;return smoothstep(0.,.06,t)*(1.-smoothstep(L*.64,L,t));}
+    vec3 fcol(float t){return mix(iD.rgb,iE.rgb,smoothstep(iD.w,iD.w+.2,t));}
+    float fhash(float a,float b){return fract(sin(a*12.9898+b*78.233)*43758.5453);}`;
+  const blend={transparent:true,depthWrite:false,depthTest:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendEquation:THREE.AddEquation};
+  /* trails: one ribbon of H points per spark, a few pixels wide, tapering and cooling to ember orange */
+  const tg=new THREE.InstancedBufferGeometry(),segs=[],idx=[];
+  for(let j=0;j<H;j++){segs.push(j/(H-1),-1,j/(H-1),1);if(j<H-1){const a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+  tg.setAttribute('seg',new THREE.Float32BufferAttribute(segs,2));tg.setIndex(idx);names.forEach(n=>tg.setAttribute(n,att[n]));tg.instanceCount=MAX;
+  const trails=new THREE.Mesh(tg,new THREE.ShaderMaterial({uniforms:U,...blend,
+    vertexShader:common+`attribute vec2 seg;varying vec4 vC;varying float vS;
+    void main(){float age=uT-iA.w,tl=iC.z,tH=min(age,iB.w),tT=max(0.,age-tl);vS=seg.y;
+      if(age<0.||tH<=tT+.002){gl_Position=vec4(2.,2.,2.,1.);vC=vec4(0.);return;}
+      float ts=mix(tH,tT,seg.x);vec4 c0=projectionMatrix*viewMatrix*vec4(fpos(ts),1.),c1=projectionMatrix*viewMatrix*vec4(fpos(ts+.025),1.);
+      if(c0.w<.5||c1.w<.5){gl_Position=vec4(2.,2.,2.,1.);vC=vec4(0.);return;}
+      vec2 d=(c1.xy/c1.w-c0.xy/c0.w)*uRes;d=length(d)>1e-5?normalize(d):vec2(1.,0.);
+      float fade=clamp(1.-(age-ts)/tl,0.,1.);float f=pow(fade,mix(2.4,1.3,iF.w));
+      float wpx=max(1.5,iC.w*projectionMatrix[1][1]*uRes.y*.5/c0.w)*(.45+.55*fade);
+      c0.xy+=vec2(-d.y,d.x)*seg.y*wpx*3./uRes*c0.w;
+      vec3 col=mix(fcol(ts),vec3(1.,.42,.12),(1.-fade)*iF.w*.85);
+      float tw=1.;if(iE.w==1.)tw=.45+step(.7,fhash(iF.x+floor(seg.x*float(${H})),floor(uT*15.)))*1.9;
+      vC=vec4(col,fbright(ts)*f*iF.z*tw);gl_Position=c0;}`,
+    fragmentShader:`varying vec4 vC;varying float vS;void main(){float q=vS*vS;gl_FragColor=vec4(vC.rgb*vC.a*(exp(-q*22.)*1.9+.3*exp(-q*3.5)),1.);}`}));
+  /* heads: the burning star itself, a soft hot core that crackles on glitter stars */
+  const hg=new THREE.InstancedBufferGeometry();hg.setAttribute('corner',new THREE.Float32BufferAttribute([-1,-1,1,-1,1,1,-1,1],2));hg.setIndex([0,1,2,0,2,3]);names.forEach(n=>hg.setAttribute(n,att[n]));hg.instanceCount=MAX;
+  const heads=new THREE.Mesh(hg,new THREE.ShaderMaterial({uniforms:U,...blend,
+    vertexShader:common+`attribute vec2 corner;varying vec2 vU;varying vec4 vC;
+    void main(){float age=uT-iA.w;vU=corner;if(age<0.||age>iB.w||iF.y<=0.){gl_Position=vec4(2.,2.,2.,1.);vC=vec4(0.);return;}
+      vec4 c=projectionMatrix*viewMatrix*vec4(fpos(age),1.);if(c.w<.5){gl_Position=vec4(2.,2.,2.,1.);vC=vec4(0.);return;}
+      float r=max(2.,iF.y*projectionMatrix[1][1]*uRes.y*.5/c.w);float b=fbright(age)*iF.z;
+      if(iE.w==1.){float h=fhash(iF.x,floor(uT*24.));b*=h>.6?2.6:.3;r*=h>.6?1.6:1.;}
+      c.xy+=corner*r*2./uRes*c.w;vC=vec4(mix(fcol(age),vec3(1.,.95,.85),.28),b);gl_Position=c;}`,
+    fragmentShader:`varying vec2 vU;varying vec4 vC;void main(){float q=dot(vU,vU);gl_FragColor=vec4(vC.rgb*vC.a*(exp(-q*5.)*.8+exp(-q*28.)*1.8)*(1.-smoothstep(.8,1.,q)),1.);}`}));
+  [trails,heads].forEach(m=>{m.frustumCulled=false;m.renderOrder=5;S.add(m)});
+  /* light of the bursts on the park, flash cores, and drifting smoke lit pink-orange from within */
+  const light=new THREE.HemisphereLight('#ffcf8f','#2a1a10',0);S.add(light);
+  const GLT=glowTex(),flashes=[];for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLT,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.visible=false;S.add(s);flashes.push(s)}
+  const smokeT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const q=rand(77);for(let i=0;i<26;i++){const px=34+q()*60,py=34+q()*60,r=14+q()*26;const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}return new THREE.CanvasTexture(c)})();
+  const puffs=[];for(let i=0;i<(mobile?10:24);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeT,transparent:true,opacity:0,depthWrite:false,fog:false}));s.visible=false;s.renderOrder=4;S.add(s);puffs.push({s,t:-1e9,life:0})}
+  const events=[];let cur=0,dmin=1e9,dmax=-1,pi=0,fi=0;
+  function add(p,v,birth,life,k,g,tl,w,c1,ct,c2,flag,size,inten,ember){if(cur>=MAX)cur=0;const i=cur++,o=i*4;
+    buf.iA.set([p[0],p[1],p[2],birth],o);buf.iB.set([v[0],v[1],v[2],life],o);buf.iC.set([k,g,tl,w],o);buf.iD.set([c1[0],c1[1],c1[2],ct],o);buf.iE.set([c2[0],c2[1],c2[2],flag],o);buf.iF.set([Math.random()*100,size,inten,ember],o);
+    if(i<dmin)dmin=i;if(i>dmax)dmax=i}
+  const fpos=(p,v,k,g,t)=>{const dr=[WIND[0],-g/k,WIND[2]],e=(1-Math.exp(-k*t))/k;return[0,1,2].map(a=>p[a]+dr[a]*t+(v[a]-dr[a])*e)};
+  const fvel=(v,k,g,t)=>{const dr=[WIND[0],-g/k,WIND[2]],e=Math.exp(-k*t);return[0,1,2].map(a=>dr[a]+(v[a]-dr[a])*e)};
+  const sph=(i,n)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996323+Math.random()*.06;return[Math.cos(a)*r,y,Math.sin(a)*r]};
+  const jit=(c,j)=>c.map(x=>x*(1-j/2+Math.random()*j));
+  const lerp=(a,b,f)=>a.map((x,i)=>x+(b[i]-x)*f);
+  const n=x=>Math.max(6,Math.round(x*(mobile?.5:1)));
+  /* colours: mostly gold and warm white, with a touch of pink and lilac */
+  const GOLD=[1,.56,.2],WGOLD=[1,.74,.42],WHITE=[1,.9,.78],PINK=[1,.42,.66],LILAC=[.7,.48,1],EMBER=[1,.42,.12];
+  const PAL=[{a:GOLD,b:WGOLD,p:PINK},{a:WHITE,b:GOLD,p:LILAC},{a:WGOLD,b:PINK,p:WHITE},{a:WGOLD,b:LILAC,p:GOLD},{a:GOLD,b:WHITE,p:WHITE}];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  function event(t,p,c,s,smoke){events.push({t,p,c,s});if(smoke)for(let i=0;i<smoke;i++){const P=puffs[pi++%puffs.length];P.t=t+.25+Math.random()*.6;P.p=[p[0]+(Math.random()-.5)*smoke*3.2,p[1]+(Math.random()-.5)*smoke*2,p[2]+(Math.random()-.5)*smoke*3.2];P.r=smoke*(1.6+Math.random()*1.2);P.life=11+Math.random()*6;P.rot=Math.random()*6.28}}
+  /* the rising shell (昇り): a hot comet with a glittering tail, optionally throwing small blossoms on the way up (曲導付き小花) */
+  let sc=1;
+  function launch(x,z,h,t,blossoms){h*=sc;const k=.45,g=15;let lo=0,hi=120;const apex=v=>{const T=Math.log(1+k*v/g)/k;return[-g/k*T+(v+g/k)*(1-Math.exp(-k*T))/k,T]};
+    for(let i=0;i<40;i++){const m=(lo+hi)/2;if(apex(m)[0]<h)lo=m;else hi=m}const vy=lo,T=apex(vy)[1],p0=[x,0,z],v0=[(Math.random()-.5)*.6,vy,(Math.random()-.5)*.6];
+    add(p0,v0,t,T,k,g,.55,.16,WHITE,99,WGOLD,3,.5,1.8,.9);
+    for(let i=0;i<n(30);i++){const ti=Math.random()*T*.96,p=fpos(p0,v0,k,g,ti),v=fvel(v0,k,g,ti);add(p,[v[0]*.15+(Math.random()-.5)*2,v[1]*.15-Math.random()*2,v[2]*.15+(Math.random()-.5)*2],t+ti,.5+Math.random()*.6,2.2,6,.2,.03,WGOLD,.15,EMBER,1,.05,.8,1)}
+    if(blossoms){const fr=[.34,.5,.65,.8],cs=[GOLD,GOLD,WGOLD,PINK];fr.forEach((f,i)=>{const ti=T*f,p=fpos(p0,v0,k,g,ti);kiku(p,t+ti,2.6+i*.35,{a:cs[i],b:i===3?WHITE:WGOLD,p:null},n(46),1.5,true)})}
+    return[fpos(p0,v0,k,g,T),t+T]}
+  /* 菊: perfect sphere of stars with long charcoal tails, colour change mid-flight, inner pistil (芯) */
+  function kiku(c,t,Rr,pal,N,life,small){if(!small)Rr*=sc;const k=1.75,L=life||2.5;N=N||n(380);
+    for(let i=0;i<N;i++){const d=sph(i,N),s=Rr*k*(.95+Math.random()*.05);add(c,d.map(x=>x*s),t,L+(Math.random()-.5)*.12,k,small?2.6:4.2,small?.32:.62,small?.07:.13,pal.a,L*.42,pal.b,0,small?.16:.2,small?1:1.25,1)}
+    if(pal.p){const M=n(90);for(let i=0;i<M;i++){const d=sph(i,M),s=Rr*.44*k;add(c,d.map(x=>x*s),t+.03,L*.8,k,2.2,.14,.1,pal.p,99,pal.p,0,.3,1.5,0)}}
+    event(t,c,pal.a,small?.25:1,small?0:5)}
+  /* 冠菊 / 柳: heavy golden stars that hang, droop and glitter for seconds */
+  function kamuro(c,t,Rr){Rr*=sc;const k=2.3,N=n(240);for(let i=0;i<N;i++){const d=sph(i,N),s=Rr*k*(.93+Math.random()*.07);add(c,d.map(x=>x*s),t,4.6+Math.random()*.8,k,5.2,1.5,.11,[1,.6,.26],2.2,[1,.42,.14],1,.22,1.25,1)}
+    event(t,c,GOLD,1.1,6)}
+  /* 千輪: the shell scatters small stars that each open into their own little chrysanthemum */
+  function senrin(c,t,Rr){Rr*=sc;const k=1.6,N=n(26);const cols=[WHITE,WGOLD,PINK,GOLD,LILAC];
+    for(let i=0;i<N;i++){const d=sph(i,N),s=Rr*.8*k*(.85+Math.random()*.15),v=d.map(x=>x*s),L=.9+Math.random()*.55;add(c,v,t,L,k,3,.25,.07,WGOLD,99,WGOLD,0,.12,.8,1);
+      const p=fpos(c,v,k,3,L),col=pick(cols),M=n(30);for(let j=0;j<M;j++){const e=sph(j,M),q=3.8*2*(.9+Math.random()*.1);add(p,e.map(x=>x*q),t+L,1.4+Math.random()*.2,2,3,.3,.1,col,.7,col===PINK?WHITE:col,j%3?0:1,.2,1.5,.7)}
+      event(t+L,p,col,.18,0)}
+    event(t,c,WGOLD,.7,5)}
+  /* the programme: one set every few seconds, in front of wherever the visitor is looking */
+  /* evening falls for each festival (about 45 s), then the park returns to golden hour */
+  const CYC=100,START=6;let next=START+3.5;
+  const nightAt=T=>{if(T<START)return 0;const c=(T-START)%CYC;return c<3.5?c/3.5:c<48?1:c<54?1-(c-48)/6:0};
+  const showOn=T=>T>=START&&(T-START)%CYC>=3&&(T-START)%CYC<43;
+  function program(T,cam,yaw){sc=cam.aspect<1?.78:1;const hh=Math.atan(Math.tan(.5236)*cam.aspect),spot=(off,d)=>{const a=Math.atan2(-Math.sin(yaw),-Math.cos(yaw))+off*Math.min(1,hh/.7);d=d||64+Math.random()*12;return[cam.position.x+Math.sin(a)*d,cam.position.z+Math.cos(a)*d]};
+    const r=Math.random(),o=(Math.random()-.5)*.8;let x,z,c,tb;
+    if(r<.28){[x,z]=spot(o);[c,tb]=launch(x,z,24+Math.random()*4,T);kiku(c,tb,19+Math.random()*5,pick(PAL));next=T+5.5+Math.random()*2.5}
+    else if(r<.48){[x,z]=spot(o*.5);[c,tb]=launch(x,z,27,T,true);kiku(c,tb,25,{a:GOLD,b:WGOLD,p:WHITE},n(620),3);next=T+7.5+Math.random()*2}
+    else if(r<.66){[x,z]=spot(o);[c,tb]=launch(x,z,26,T);kamuro(c,tb,19);next=T+7+Math.random()*2}
+    else if(r<.83){[x,z]=spot(o);[c,tb]=launch(x,z,25,T);senrin(c,tb,17);next=T+6.5+Math.random()*2}
+    else{const pl=pick(PAL);[x,z]=spot(-.32);[c,tb]=launch(x,z,25,T);kiku(c,tb,14,pl,n(300));[x,z]=spot(.32);[c,tb]=launch(x,z,25,T+.25);kiku(c,tb,14,{a:pl.b,b:pl.a,p:pl.p},n(300));
+      [x,z]=spot(0,104);[c,tb]=launch(x,z,33,T+.9);kamuro(c,tb,16);next=T+8.5+Math.random()*2}}
+  const res=new THREE.Vector2(),lc=new THREE.Color();
+  return{update(cam,yaw){const T=now();if(T>=next){if(showOn(T))program(T,cam,yaw);else next=START+Math.ceil((T-START)/CYC)*CYC+3.5}
+    if(dmax>=0){names.forEach(k=>{const a=att[k];a.updateRange.offset=dmin*4;a.updateRange.count=(dmax-dmin+1)*4;a.needsUpdate=true});dmin=1e9;dmax=-1}
+    U.uT.value=T;R.getDrawingBufferSize(res);U.uRes.value.copy(res);
+    let li=0,best=0;fi=0;flashes.forEach(f=>f.visible=false);
+    for(let i=events.length-1;i>=0;i--){const e=events[i],a=T-e.t;if(a>4){events.splice(i,1);continue}if(a<0)continue;
+      const l=e.s*Math.exp(-a*2.4);li+=l;if(l>best){best=l;lc.setRGB(...e.c)}
+      const fl=e.s*Math.exp(-a*9);if(fl>.02&&fi<flashes.length){const f=flashes[fi++];f.visible=true;f.position.set(...e.p);f.scale.setScalar(16+e.s*26);f.material.color.setRGB(...e.c);f.material.opacity=Math.min(.55,fl*.55)}}
+    light.intensity=Math.min(.45,li*.3);light.color.lerp(lc,.2);
+    puffs.forEach(P=>{const a=T-P.t;if(a<0||a>P.life){P.s.visible=false;return}const f=a/P.life;P.s.visible=true;
+      P.s.position.set(P.p[0]+WIND[0]*a*.8,P.p[1]+a*.25,P.p[2]+WIND[2]*a*.8);P.s.scale.setScalar(P.r*(1+f*1.3));P.s.material.rotation=P.rot+a*.02;
+      let il=0;events.forEach(e=>{const ea=T-e.t;if(ea>=0){const dd=Math.hypot(e.p[0]-P.s.position.x,e.p[1]-P.s.position.y,e.p[2]-P.s.position.z);il+=e.s*Math.exp(-ea*1.3)*Math.max(0,1-dd/45)}});
+      P.s.material.color.setRGB(.32+il*1.1,.22+il*.55,.26+il*.5);P.s.material.opacity=Math.min(1,a/1.2)*(1-f)*(1-f)*.5});},
+    night:()=>nightAt(now())};
 }
 let glowT=null;function glowTex(){if(glowT)return glowT;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);glowT=new THREE.CanvasTexture(c);return glowT}
 function showZone(id,force){zcur=id;const el=$('#zcard');if(!id){el.hidden=true;return}
