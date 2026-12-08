@@ -310,6 +310,7 @@ body.simple .gate{display:none}
     <a href="#people" data-nav="people" data-t="navPeople">奇蹟寶貝們</a>
     <a href="#patrons" data-nav="patrons" data-t="navPatrons">冠名藝廊</a>
     <a href="#find" data-nav="find" data-t="navFind">找作品</a>
+    <a href="/pricing/" data-t="navPricing">價格方案</a>
   </nav>
   <div class="tools">
     <button class="switch" id="langBtn" type="button" lang="en">EN</button>
@@ -452,7 +453,7 @@ const L=o=>o==null?'':typeof o==='string'?o:(o[lang]??o.zh);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const T={
-navHome:['首頁','Home'],navPark:['奇蹟樂園','Miracle Park'],navPeople:['奇蹟寶貝們','The Miracle Babes'],navPatrons:['冠名藝廊','Patron Gallery'],navFind:['找作品','Find work'],simple:['列表瀏覽','List view'],
+navHome:['首頁','Home'],navPark:['奇蹟樂園','Miracle Park'],navPeople:['奇蹟寶貝們','The Miracle Babes'],navPatrons:['冠名藝廊','Patron Gallery'],navFind:['找作品','Find work'],navPricing:['價格方案','Pricing'],simple:['列表瀏覽','List view'],
 gateTag:['重生即奇蹟 · EVERY REBIRTH IS A MIRACLE','EVERY REBIRTH IS A MIRACLE · 重生即奇蹟'],gateEnter:['進入','ENTER'],scrollCue:['往下探索','SCROLL TO EXPLORE'],
 heroT:['被生命改寫過的人，<br>創作出無法複製的作品。','People whose lives were rewritten<br>make work no one else could.'],
 heroP:['生過重病、經歷過意外或災難，在療癒裡重新開始生活。<br>每一個重生的人，都是一個奇蹟寶貝。','They lived through serious illness, accidents or disasters, and began again.<br>Every person reborn is a Miracle Babe.'],

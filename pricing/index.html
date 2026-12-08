@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>價格方案 Pricing · 奇蹟寶貝 Miracle Babe</title>
+<meta name="description" content="奇蹟寶貝 Miracle Babe 價格方案：創作者上架免費、成交才收費；個人買家不另收費；企業授權含 ESG 影響力證明。全球幣別、跨國稅務由金流夥伴處理。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Tenor+Sans&display=swap">
+<style>
+/* Pricing page. All numbers and copy live in config.js; this file is layout only. */
+:root{color-scheme:light;
+  --ivory:#FFFDF8;--rice:#FBF7EF;--sand:#F3EADB;--palegold:#F6E3B4;--gold:#E3A72F;--brightgold:#F2C14E;--oldgold:#B8862B;--amber:#8A5A0B;
+  --body:#5A4A3A;--ink:#2B2118;--night:#1E1610;--line:#E8DCC8;--pearl:#FBF6F2;--lilac:#B9A5EB;--pink:#F4A5CD;
+  --aura:radial-gradient(60% 80% at 20% 30%,rgba(247,206,120,.5),transparent 70%),radial-gradient(50% 70% at 75% 25%,rgba(244,170,205,.42),transparent 70%),radial-gradient(60% 80% at 80% 85%,rgba(190,172,235,.42),transparent 70%),radial-gradient(50% 60% at 30% 90%,rgba(255,214,170,.4),transparent 70%),#FBF6F2;
+  --display:'Tenor Sans','Chiron Hei HK','Noto Sans TC','PingFang TC',sans-serif;
+  --sans:'Chiron Hei HK','Noto Sans TC','PingFang TC',system-ui,sans-serif;
+  --shine:linear-gradient(120deg,#F7DC8A 0%,#E3A72F 50%,#B8862B 100%)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--ivory);color:var(--ink);font:300 16px/1.75 var(--sans);overflow-x:clip}
+[hidden]{display:none!important}
+a{color:var(--amber)}
+:focus-visible{outline:3px solid var(--brightgold);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.3}
+.eyebrow{font-family:'Tenor Sans','Chiron Hei HK',sans-serif;font-size:13px;letter-spacing:.32em;color:var(--oldgold);text-transform:uppercase;margin:0 0 14px}
+.lead{color:var(--body);max-width:680px;font-size:17px;margin:14px 0 0}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;border-radius:999px;font:500 15px var(--sans);letter-spacing:.04em;text-decoration:none;cursor:pointer;border:0;color:var(--ink)}
+.btn-gold{background:var(--shine);box-shadow:0 8px 24px rgba(227,167,47,.32)}
+.btn-line{background:rgba(255,253,248,.7);border:1px solid var(--oldgold)}
+
+.demobar{background:var(--night);color:#F6E3B4;font-size:13px;text-align:center;padding:6px 16px}
+header.top{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.88);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(184,134,43,.18)}
+header.top .wrap{max-width:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:10px clamp(16px,3vw,40px)}
+.logo{font-family:var(--display);font-size:20px;color:var(--ink);text-decoration:none;letter-spacing:.24em;white-space:nowrap}
+.logo span{font-family:'Tenor Sans',sans-serif;color:var(--amber);font-size:12px;margin-left:10px;letter-spacing:.2em;text-transform:uppercase}
+nav.main{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;letter-spacing:.04em}
+nav.main a{color:var(--body);text-decoration:none;padding:8px 0;border-bottom:2px solid transparent}
+nav.main a[aria-current="page"]{color:var(--ink);border-color:var(--gold)}
+.switch{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #A08B70;background:transparent;color:var(--ink);font:500 14px var(--sans);cursor:pointer}
+
+/* hero: river of light */
+.hero{position:relative;overflow:hidden;background:var(--aura);padding:clamp(70px,12vw,150px) 0 clamp(60px,9vw,110px);text-align:center}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,var(--ivory))}
+.hero .wrap{position:relative;z-index:2}
+.hero h1{font-size:clamp(34px,6vw,72px);letter-spacing:.06em}
+.hero h1 .en{display:block;font-family:'Tenor Sans',sans-serif;font-size:clamp(14px,1.6vw,18px);letter-spacing:.5em;color:var(--oldgold);margin-top:14px;padding-left:.5em}
+.hero .lead{margin:22px auto 0;font-size:clamp(16px,2vw,19px)}
+.big{font-family:'Tenor Sans',sans-serif;font-size:clamp(64px,13vw,170px);line-height:1;letter-spacing:.02em;background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent;margin:26px 0 0}
+.big small{font-size:.32em;letter-spacing:.1em}
+.orb{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,236,190,.95),rgba(255,200,130,.3) 40%,transparent 70%);animation:drift 11s ease-in-out infinite alternate;z-index:1}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(30px,-40px)}}
+.badge{display:inline-block;margin-top:22px;padding:4px 14px;border-radius:999px;border:1px solid var(--oldgold);font-size:13px;color:var(--amber);background:rgba(255,253,248,.6)}
+
+section.band{padding-block:clamp(56px,8vw,100px)}
+.sechead{max-width:760px;margin-bottom:clamp(28px,4vw,44px)}
+.sechead h2{font-size:clamp(26px,3.6vw,42px);letter-spacing:.04em}
+
+/* currency bar */
+.curbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:center;margin-top:34px}
+.curbar label{font-size:14px;color:var(--body)}
+select,input[type=number]{min-height:46px;border-radius:12px;border:1px solid #CDB894;background:var(--ivory);color:var(--ink);font:400 16px var(--sans);padding:0 12px}
+select{padding-right:34px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.plan{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:24px;background:var(--ivory);padding:28px 24px 24px;box-shadow:0 12px 40px rgba(150,110,60,.07)}
+.plan.featured{background:linear-gradient(var(--ivory),var(--ivory)) padding-box,var(--shine) border-box;border:1.5px solid transparent;box-shadow:0 18px 50px rgba(227,167,47,.2)}
+.plan .who{font-size:13px;letter-spacing:.2em;color:var(--oldgold);margin:0}
+.plan h3{font-size:24px;margin:6px 0 0}
+.plan .price{font-family:var(--display);font-size:clamp(26px,2.6vw,32px);margin:14px 0 4px;color:var(--ink);line-height:1.2}
+.plan .sub{color:var(--body);font-size:15px;margin:0 0 14px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px;font-size:15px}
+.plan li{padding-left:22px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--shine);box-shadow:0 0 8px rgba(242,193,78,.8)}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.tag{position:absolute;top:18px;right:18px;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--palegold);color:var(--amber)}
+.tag.pilot{background:#EFE6FB;color:#5B4790}
+.soon{margin-top:clamp(28px,4vw,40px)}
+.soon h3{font-size:18px;letter-spacing:.08em;margin-bottom:14px;color:var(--body)}
+.soon .plans{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.soon .plan{background:transparent;border-style:dashed;box-shadow:none;padding:22px}
+.soon .plan h3{font-size:19px;margin:0;color:var(--ink)}
+.soon .plan .price{font-size:18px;margin:6px 0 2px;color:var(--oldgold)}
+
+/* calculator */
+.calcbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);background:var(--rice);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,44px)}
+.field{display:grid;gap:6px;margin-bottom:18px}
+.field>span,.field legend{font-size:14px;color:var(--body);font-weight:400}
+fieldset{border:0;padding:0;margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #CDB894;background:var(--ivory);font-size:14px;cursor:pointer}
+.chips input:checked+span{background:var(--shine);border-color:transparent;font-weight:500}
+.chips input:focus-visible+span{outline:3px solid var(--brightgold);outline-offset:2px}
+.pricein{display:flex;gap:8px}.pricein input{flex:1;width:100%}
+table.breakdown{width:100%;border-collapse:collapse;font-size:16px}
+.breakdown caption{text-align:left;font-family:var(--display);font-size:20px;margin-bottom:10px}
+.breakdown th{text-align:left;font-weight:300;color:var(--body);padding:11px 0;border-bottom:1px solid var(--line)}
+.breakdown td{text-align:right;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.breakdown tr.total th,.breakdown tr.total td{font-weight:500;color:var(--ink)}
+.breakdown tr.hero-row th,.breakdown tr.hero-row td{border-bottom:0;padding-top:18px}
+.breakdown tr.hero-row td{font-family:'Tenor Sans',sans-serif;font-size:clamp(26px,3vw,34px);background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent}
+.share{height:12px;border-radius:999px;background:#EADCC4;overflow:hidden;margin:8px 0 4px}
+.share i{display:block;height:100%;background:var(--shine);transition:width .4s}
+.fine{font-size:13px;color:var(--body);margin:12px 0 0}
+
+/* global */
+.globe{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.gcard{border-radius:24px;padding:26px 24px;background:var(--ivory);border:1px solid var(--line)}
+.gcard h3{font-size:20px;margin-bottom:10px}
+.gcard ul{margin:0;padding-left:20px;color:var(--body)}
+.gcard p{color:var(--body);margin:0 0 8px}
+.ico{width:44px;height:44px;border-radius:50%;background:var(--aura);display:grid;place-items:center;margin-bottom:14px;box-shadow:inset 0 0 0 1px rgba(184,134,43,.3)}
+.ico svg{width:22px;height:22px;stroke:var(--amber);fill:none;stroke-width:1.6}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:30px;counter-reset:f}
+.flow li{list-style:none;position:relative;padding:18px 16px 0;border-top:2px solid var(--palegold);font-size:15px;color:var(--body)}
+.flow li::before{counter-increment:f;content:"0" counter(f);position:absolute;top:-14px;left:16px;font-family:'Tenor Sans',sans-serif;font-size:13px;letter-spacing:.2em;color:var(--oldgold);background:var(--ivory);padding-right:8px}
+.flow b{display:block;color:var(--ink);font-weight:500}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;list-style:none;padding:16px 36px 16px 0;position:relative;font-size:17px;font-weight:400}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:12px;font-family:'Tenor Sans',sans-serif;font-size:24px;color:var(--oldgold);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 18px;color:var(--body);max-width:760px}
+
+.dark{background:radial-gradient(70% 80% at 50% 40%,#4a2f17 0%,#1e1610 75%);color:#F6E3B4;text-align:center}
+.dark h2{font-size:clamp(28px,4.4vw,52px);letter-spacing:.06em}
+.dark p{color:#E8D8BD;max-width:640px;margin:16px auto 26px}
+.dark .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.dark .btn-line{background:transparent;border-color:#C9A45C;color:#F6E3B4}
+footer{background:var(--night);color:#D9CBB6;font-size:13px;padding-block:28px}
+footer p{margin:0 0 6px}
+
+@media(max-width:820px){.calcbox{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr;row-gap:30px}}
+@media(max-width:640px){header.top{position:relative}nav.main{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px 18px;font-size:13px;white-space:nowrap;scrollbar-width:none}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<a href="#plans" class="switch" style="position:absolute;left:-999px;top:8px;z-index:99" onfocus="this.style.left='8px'" onblur="this.style.left='-999px'" data-t="skip">跳到方案</a>
+<div class="demobar" data-t="demoBar"></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/" lang="zh-Hant">奇蹟寶貝<span lang="en">Miracle Babe</span></a>
+  <nav class="main" aria-label="Main">
+    <a href="/#home" data-t="navHome">首頁</a>
+    <a href="/#park" data-t="navPark">奇蹟樂園</a>
+    <a href="/#people" data-t="navPeople">奇蹟寶貝們</a>
+    <a href="/#patrons" data-t="navPatrons">冠名藝廊</a>
+    <a href="/#find" data-t="navFind">找作品</a>
+    <a href="/pricing/" aria-current="page" data-t="navPricing">價格方案</a>
+  </nav>
+  <button class="switch" id="langBtn" type="button" lang="en">EN</button>
+</div></header>
+
+<main>
+<section class="hero" aria-labelledby="heroT">
+  <i class="orb" style="width:220px;height:220px;left:8%;top:14%"></i>
+  <i class="orb" style="width:140px;height:140px;right:14%;top:20%;animation-delay:-4s"></i>
+  <i class="orb" style="width:280px;height:280px;right:4%;bottom:-6%;animation-delay:-7s;opacity:.55"></i>
+  <i class="orb" style="width:90px;height:90px;left:26%;bottom:18%;animation-delay:-2s"></i>
+  <div class="wrap">
+    <p class="eyebrow" data-t="heroEyebrow"></p>
+    <h1 id="heroT"><span data-t="heroT"></span><span class="en" id="heroEn" lang="en" aria-hidden="true">PRICING</span></h1>
+    <p class="big" aria-hidden="true"><span id="bigShare"></span><small>%</small></p>
+    <p class="lead" data-t="heroP"></p>
+    <div class="curbar">
+      <label for="cur" data-t="showIn"></label>
+      <select id="cur"></select>
+    </div>
+    <p class="badge" id="draftBadge" hidden></p>
+  </div>
+</section>
+
+<section class="band" id="plans" aria-labelledby="plansT">
+  <div class="wrap">
+    <div class="sechead"><p class="eyebrow">01 · PLANS</p><h2 id="plansT" data-t="plansT"></h2><p class="lead" data-t="plansP"></p></div>
+    <div class="plans" id="planGrid"></div>
+    <div class="soon" id="soonWrap"><h3 data-t="soonT"></h3><div class="plans" id="soonGrid"></div></div>
+  </div>
+</section>
+
+<section class="band" id="calc" aria-labelledby="calcT" style="padding-top:0">
+  <div class="wrap">
+    <div class="sechead"><p class="eyebrow">02 · CALCULATOR</p><h2 id="calcT" data-t="calcT"></h2><p class="lead" data-t="calcP"></p></div>
+    <div class="calcbox">
+      <form id="calcForm" onsubmit="return false">
+        <div class="field">
+          <span id="priceLbl" data-t="priceLbl"></span>
+          <div class="pricein"><input id="price" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="priceLbl" value="100"><select id="cur2" aria-label="Currency"></select></div>
+        </div>
+        <fieldset><legend data-t="buyerLbl"></legend><div class="chips" id="buyerChips"></div></fieldset>
+        <fieldset id="terrSet"><legend data-t="terrLbl"></legend><div class="chips" id="terrChips"></div></fieldset>
+        <fieldset><legend data-t="creatorLbl"></legend><div class="chips" id="creatorChips"></div></fieldset>
+      </form>
+      <div>
+        <table class="breakdown" aria-live="polite">
+          <caption data-t="bdCap"></caption>
+          <tbody id="bd"></tbody>
+        </table>
+        <div class="share" aria-hidden="true"><i id="shareBar"></i></div>
+        <p class="fine" id="calcFine"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="global" aria-labelledby="globalT" style="background:var(--aura)">
+  <div class="wrap">
+    <div class="sechead"><p class="eyebrow">03 · WORLDWIDE</p><h2 id="globalT" data-t="globalT"></h2><p class="lead" data-t="globalP"></p></div>
+    <div class="globe">
+      <div class="gcard"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div>
+        <h3 data-t="gCreatorT"></h3><p data-t="gCreatorP"></p><ul id="payoutList"></ul></div>
+      <div class="gcard"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
+        <h3 data-t="gBuyerT"></h3><p data-t="gBuyerP"></p><ul id="payList"></ul></div>
+      <div class="gcard"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></div>
+        <h3 data-t="gTaxT"></h3><p data-t="gTaxP"></p><p data-t="gTaxP2"></p></div>
+      <div class="gcard"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+        <h3 data-t="gTerrT"></h3><p data-t="gTerrP"></p><ul id="terrList"></ul></div>
+    </div>
+    <ol class="flow" aria-label="How a sale works">
+      <li><b data-t="f1b"></b><span data-t="f1"></span></li>
+      <li><b data-t="f2b"></b><span data-t="f2"></span></li>
+      <li><b data-t="f3b"></b><span data-t="f3"></span></li>
+      <li><b data-t="f4b"></b><span data-t="f4"></span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="faq" aria-labelledby="faqT">
+  <div class="wrap" style="max-width:900px">
+    <div class="sechead"><p class="eyebrow">04 · FAQ</p><h2 id="faqT" data-t="faqT"></h2></div>
+    <div id="faqList"></div>
+    <p class="fine" data-t="legal" style="margin-top:28px"></p>
+  </div>
+</section>
+
+<section class="band dark" aria-labelledby="ctaT">
+  <div class="wrap"><h2 id="ctaT" data-t="ctaT"></h2><p data-t="ctaP"></p>
+    <div class="row"><a class="btn btn-gold" href="/#people" data-t="ctaA"></a><a class="btn btn-line" href="/#park" data-t="ctaB"></a></div></div>
+</section>
+</main>
+
+<footer><div class="wrap"><p data-t="footer"></p><p id="verLine"></p></div></footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+const C=window.MB_PRICING, F=C.fees;
+const $=s=>document.querySelector(s);
+let lang='zh';try{if(localStorage.getItem('mb-lang')==='en')lang='en'}catch(e){}
+const en=()=>lang==='en';
+const L=o=>o==null?'':(typeof o==='string'?o:(o[lang]??o.zh));
+const pct=x=>(Math.round(x*1000)/10)+'%';
+
+// page copy (layout words only; numbers come from config)
+const T={
+ skip:['跳到方案','Skip to plans'],
+ demoBar:['示範網站：費率為階段 0 暫定，頁面上的人物、品牌與數字皆為示範。','Demo site: rates are provisional (phase 0); people, brands and figures are samples.'],
+ navHome:['首頁','Home'],navPark:['奇蹟樂園','Miracle Park'],navPeople:['奇蹟寶貝們','The Miracle Babes'],navPatrons:['冠名藝廊','Patron Gallery'],navFind:['找作品','Find work'],navPricing:['價格方案','Pricing'],
+ heroEyebrow:['重生即奇蹟 · 成交才收費','Every rebirth is a miracle · Pay only on sale'],
+ heroT:['價格方案','Pricing'],
+ heroP:['創作者上架免費，作品賣出才收費，實拿 {creatorShare} 以上。個人買家不另收費。不論你在哪個國家創作或購買，都用你熟悉的幣別。','Free to list. We only earn when a work sells, and creators keep {creatorShare} or more. No fees for individual buyers. Create or buy from anywhere, in your own currency.'],
+ showIn:['顯示幣別','Show prices in'],
+ plansT:['一個平台，三種人，同一份誠意','One platform, three kinds of people, one promise'],
+ plansP:['創作者、買家與企業各自清楚付多少、拿多少。','Creators, buyers and companies each see exactly what they pay and what they get.'],
+ soonT:['即將推出','Coming next'],
+ live:['',''],pilot:['試行中','Pilot'],
+ who_creator:['給創作者','FOR CREATORS'],who_buyer:['給買家','FOR BUYERS'],who_all:['給所有人','FOR EVERYONE'],
+ calcT:['算算看：一筆授權，錢怎麼走','Try it: where the money goes'],
+ calcP:['輸入作品標價，選擇買家與授權範圍，看看買家付多少、創作者實拿多少。','Enter a price, choose the buyer and licence scope, and see what the buyer pays and the creator keeps.'],
+ priceLbl:['作品標價（單一地區）','Work price (one region)'],
+ buyerLbl:['買家類型','Buyer'],terrLbl:['授權地區','Licence territory'],creatorLbl:['創作者身分','Creator'],
+ crStd:['一般','Standard'],crFound:['創始奇蹟寶貝','Founding creator'],
+ bdCap:['試算結果','Breakdown'],
+ rPrice:['作品價格','Work price'],rTerr:['授權地區倍數','Territory multiplier'],rBuyerFee:['買家服務費','Buyer service fee'],rBuyerTotal:['買家支付（未含稅）','Buyer pays (before tax)'],
+ rComm:['平台抽成','Platform commission'],rProc:['金流手續費','Payment processing'],rProcV:['平台吸收','Covered by us'],rCreator:['創作者實拿','Creator receives'],
+ capHit:['已達每案上限','Cap reached'],
+ calcFine:['以 {cur} 顯示；非 {base} 幣別依 {asof} 參考匯率換算，實際以結帳時金流夥伴匯率為準。消費稅（VAT／GST 等）依買家所在地於結帳時另計。','Shown in {cur}; converted at indicative {asof} rates, final amounts use our payment partner\'s rate at checkout. Sales taxes such as VAT/GST are added at checkout based on where the buyer is.'],
+ globalT:['在世界任何地方，都一樣簡單','Just as simple, wherever you are'],
+ globalP:['海外創作者與海外買家，用同一套流程：各自用熟悉的幣別付款與收款，跨國稅務交給專業的金流夥伴。','Creators and buyers outside Taiwan use the same flow: everyone pays and gets paid in their own currency, and a specialist payment partner handles cross-border tax.'],
+ gCreatorT:['海外創作者收款','Getting paid, anywhere'],
+ gCreatorP:['{payoutSchedule}撥款，最低 {payoutMinimum}，以你所在國家的幣別入帳。','Paid {payoutSchedule} once you reach {payoutMinimum}, in your local currency.'],
+ gBuyerT:['海外買家付款','Paying, anywhere'],
+ gBuyerP:['結帳時直接看到你的幣別與含稅總價，沒有隱藏費用。','See your currency and the tax-inclusive total at checkout. No hidden fees.'],
+ gTaxT:['跨國稅務交給金流夥伴','Cross-border tax, handled'],
+ gTaxP:['規劃採用「代收代付（Merchant of Record）」金流夥伴，由它依買家所在地計算、代收並申報 VAT／GST 等消費稅，開立合規發票。','We plan to use a Merchant of Record payment partner that calculates, collects and files VAT/GST where the buyer lives, and issues compliant invoices.'],
+ gTaxP2:['創作者的所得稅依你所在地規定申報，平台提供年度收入明細。','Creators report income tax where they live; we provide a yearly earnings statement.'],
+ gTerrT:['授權可按地區','Licence by region'],
+ gTerrP:['商業授權可只買需要的市場，創作者也能為每個地區訂不同價格。建議倍數：','Companies license only the markets they need, and creators can price each region. Suggested multipliers:'],
+ f1b:['買家下單','Buyer checks out'],f1:['用自己的幣別與付款方式','In their currency and payment method'],
+ f2b:['金流夥伴代收','Partner collects'],f2:['計算並代繳當地消費稅、開發票','Calculates and remits local tax, issues the invoice'],
+ f3b:['平台結算','We settle'],f3:['扣除抽成，手續費由平台吸收','Takes the commission and absorbs payment fees'],
+ f4b:['創作者入帳','Creator is paid'],f4:['以當地幣別撥入你的帳戶','In local currency to your account'],
+ faqT:['常見問題','Questions'],
+ legal:['本頁費率為階段 0 暫定，可能調整；稅務與金流內容為規劃方向說明，不構成法律、稅務或財務建議，實際條款以正式服務條款為準。','Rates on this page are provisional for phase 0 and may change. Tax and payments information describes our planned approach and is not legal, tax or financial advice; the binding terms will be in our Terms of Service.'],
+ ctaT:['好作品，與重生的人一起被看見','Great work, and the people reborn behind it'],
+ ctaP:['不論你是創作者、收藏者，還是想讓 ESG 有溫度的企業，這裡都有你的位置。','Creator, collector, or a company that wants ESG with a human face: there is a place for you here.'],
+ ctaA:['認識奇蹟寶貝','Meet the Miracle Babes'],ctaB:['逛奇蹟樂園','Visit the Park'],
+ footer:['奇蹟寶貝 Miracle Babe · 價格方案（階段 0 示範）。','Miracle Babe · Pricing (phase 0 demo).'],
+ draft:['階段 0 暫定費率 · {version}','Provisional phase 0 rates · {version}'],
+ ver:['費率版本 {version}','Rates version {version}']
+};
+
+// currency
+const curByCode=Object.fromEntries(C.currencies.map(c=>[c.code,c]));
+function guessCur(){
+  try{const s=localStorage.getItem('mb-cur');if(s&&curByCode[s])return s}catch(e){}
+  const langs=navigator.languages||[navigator.language||''];
+  for(const l of langs){if(C.localeCurrency[l])return C.localeCurrency[l];const b=l.split('-')[0];if(C.localeCurrency[b])return C.localeCurrency[b]}
+  return C.baseCurrency;
+}
+let cur=guessCur();
+const fmtCache={};
+function money(usd,code){code=code||cur;const c=curByCode[code];const v=usd*c.rate;
+  const k=code+lang;fmtCache[k]=fmtCache[k]||new Intl.NumberFormat('en',{style:'currency',currency:code,maximumFractionDigits:(['JPY','KRW','TWD'].includes(code)||v>=1000)?0:2});
+  return fmtCache[k].format(v)}
+
+// {placeholders}
+function vars(){return{
+  creatorCommission:pct(F.creatorCommission),creatorShare:pct(1-F.creatorCommission),
+  foundingCommission:pct(F.foundingCommission),foundingShare:pct(1-F.foundingCommission),foundingMonths:F.foundingMonths,
+  businessBuyerFee:pct(F.businessBuyerFee),nonprofitBuyerFee:pct(F.nonprofitBuyerFee),
+  ipCommission:pct(F.ipCommission),ipCap:money(F.ipCapUSD),
+  payoutMinimum:money(F.payoutMinimumUSD),payoutSchedule:L(F.payoutSchedule),
+  cur:cur,base:C.baseCurrency,asof:C.ratesAsOf,version:C.version}}
+function fill(s){const v=vars();return String(s).replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
+const t=k=>fill(T[k]?T[k][en()?1:0]:'');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderPlans(){
+  const card=p=>{const tag=p.status==='pilot'?'<span class="tag pilot">'+t('pilot')+'</span>':'';
+    const feats=(p.features||[]).map(f=>'<li>'+esc(fill(L(f)))+'</li>').join('');
+    const cta=p.cta?'<a class="btn '+(p.featured?'btn-gold':'btn-line')+'" href="'+esc(p.cta.href)+'">'+esc(L(p.cta))+'</a>':'';
+    return '<article class="plan'+(p.featured?' featured':'')+'" aria-labelledby="pl-'+p.id+'">'+tag+
+      '<p class="who">'+t('who_'+p.audience)+'</p><h3 id="pl-'+p.id+'">'+esc(L(p.name))+'</h3>'+
+      '<p class="price">'+esc(fill(L(p.price)))+'</p><p class="sub">'+esc(fill(L(p.sub)))+'</p>'+
+      (feats?'<ul>'+feats+'</ul>':'')+cta+'</article>'};
+  const vis=C.plans.filter(p=>p.enabled!==false);
+  $('#planGrid').innerHTML=vis.filter(p=>p.status!=='coming').map(card).join('');
+  const soon=vis.filter(p=>p.status==='coming');
+  $('#soonGrid').innerHTML=soon.map(card).join('');$('#soonWrap').hidden=!soon.length;
+}
+
+// calculator state
+const st={buyer:C.buyerTypes[0].id,terr:C.territories[0].id,founding:false};
+function chips(el,name,items,sel,label){el.innerHTML=items.map(i=>'<label><input type="radio" name="'+name+'" value="'+i.id+'"'+(i.id===sel?' checked':'')+'><span>'+esc(label(i))+'</span></label>').join('')}
+function renderCalcControls(){
+  chips($('#buyerChips'),'buyer',C.buyerTypes,st.buyer,b=>L(b));
+  chips($('#terrChips'),'terr',C.territories,st.terr,x=>L(x)+' ×'+x.mult);
+  chips($('#creatorChips'),'cr',[{id:'std'},{id:'found'}],st.founding?'found':'std',x=>x.id==='std'?t('crStd')+' '+pct(1-F.creatorCommission):t('crFound')+' '+pct(1-F.foundingCommission));
+}
+function calc(){
+  const raw=parseFloat($('#price').value);const local=isFinite(raw)&&raw>0?raw:0;
+  const usd=local/curByCode[cur].rate;
+  const b=C.buyerTypes.find(x=>x.id===st.buyer);
+  const terr=b.territory?C.territories.find(x=>x.id===st.terr):null;
+  $('#terrSet').hidden=!b.territory;
+  const price=usd*(terr?terr.mult:1);
+  const fee=b.buyerFee?price*F[b.buyerFee]:0;
+  let rate=F[b.commission];if(b.commission==='creatorCommission'&&st.founding)rate=F.foundingCommission;
+  let comm=price*rate,capped=false;if(b.cap&&comm>F[b.cap]){comm=F[b.cap];capped=true}
+  const creator=price-comm;
+  const row=(k,v,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><th scope="row">'+k+'</th><td>'+v+'</td></tr>';
+  let h=row(t('rPrice'),money(usd));
+  if(terr&&terr.mult!==1)h+=row(t('rTerr')+(en()?' (':'（')+esc(L(terr))+(en()?')':'）'),'×'+terr.mult+' = '+money(price));
+  if(b.buyerFee!==null)h+=row(t('rBuyerFee')+' '+pct(F[b.buyerFee]),fee?'+ '+money(fee):money(0));
+  h+=row(t('rBuyerTotal'),money(price+fee),'total');
+  h+=row(t('rComm')+' '+(capped?(en()?'('+t('capHit')+')':'（'+t('capHit')+'）'):pct(rate)),'− '+money(comm));
+  if(F.processingAbsorbed)h+=row(t('rProc'),t('rProcV'));
+  h+=row(t('rCreator')+(price?' · '+pct(creator/price):''),money(creator),'hero-row');
+  $('#bd').innerHTML=h;
+  $('#shareBar').style.width=(price?creator/price*100:0)+'%';
+  $('#calcFine').textContent=t('calcFine');
+}
+
+function renderLists(){
+  const li=a=>a.map(x=>'<li>'+esc(fill(L(x)))+'</li>').join('');
+  $('#payoutList').innerHTML=li(C.payouts);$('#payList').innerHTML=li(C.buyerPayments);
+  $('#terrList').innerHTML=C.territories.map(x=>'<li>'+esc(L(x))+' ×'+x.mult+'</li>').join('');
+  $('#faqList').innerHTML=C.faq.map(f=>'<details><summary>'+esc(fill(L(f.q)))+'</summary><p>'+esc(fill(L(f.a)))+'</p></details>').join('');
+}
+function renderCur(){
+  const opt=C.currencies.map(c=>'<option value="'+c.code+'"'+(c.code===cur?' selected':'')+'>'+c.code+' · '+esc(L(c))+'</option>').join('');
+  $('#cur').innerHTML=opt;$('#cur2').innerHTML=opt;
+}
+let prevCur=cur;
+function setCur(c){const old=curByCode[prevCur],nw=curByCode[c];const p=parseFloat($('#price').value);
+  if(isFinite(p)){const v=p/old.rate*nw.rate;$('#price').value=String(v>=100?Math.round(v):Math.round(v*100)/100)}
+  cur=prevCur=c;try{localStorage.setItem('mb-cur',c)}catch(e){}render()}
+
+function render(){
+  document.documentElement.lang=en()?'en':'zh-Hant';
+  document.title=en()?'Pricing · Miracle Babe':'價格方案 · 奇蹟寶貝 Miracle Babe';
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  const lb=$('#langBtn');lb.textContent=en()?'中文':'EN';lb.lang=en()?'zh-Hant':'en';lb.setAttribute('aria-label',en()?'切換為中文':'Switch to English');
+  $("#heroEn").hidden=en();
+  $('#bigShare').textContent=Math.round((1-F.creatorCommission)*100);
+  $('#draftBadge').hidden=!C.draft;$('#draftBadge').textContent=t('draft');
+  $('#verLine').textContent=t('ver');
+  renderCur();renderPlans();renderCalcControls();renderLists();calc();
+}
+
+// initial price: 100 in base currency, shown in local currency
+$('#price').value=String(Math.round(100*curByCode[cur].rate));
+$('#langBtn').onclick=()=>{lang=en()?'zh':'en';try{localStorage.setItem('mb-lang',lang)}catch(e){}render()};
+$('#cur').onchange=e=>setCur(e.target.value);$('#cur2').onchange=e=>setCur(e.target.value);
+$('#price').oninput=calc;
+$('#calcForm').addEventListener('change',e=>{const n=e.target.name;
+  if(n==='buyer')st.buyer=e.target.value;else if(n==='terr')st.terr=e.target.value;else if(n==='cr')st.founding=e.target.value==='found';else return;calc()});
+render();
+})();
+</script>
+</body></html>
