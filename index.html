@@ -1000,10 +1000,10 @@ function startWorld(){
    /* legs: upper + lower segment with knee and fetlock joints, for a high-stepping gait */
    const lath=(prof)=>new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),20);
    [[.2,1.45,.74,1],[-.2,1.45,.74,1],[.2,1.5,-.8,0],[-.2,1.5,-.8,0]].forEach(([x,y,z,fr])=>{const hip=new THREE.Group();hip.position.set(x,y,z);uni.add(hip);
-     const uL=fr?.62:.66,lL=fr?.5:.52;
-     const up=pm(lath(fr?[[0,.14],[.19,.08],[.17,-.16],[.12,-.42],[.085,-.6],[0,-.64]]:[[0,.16],[.22,.06],[.19,-.25],[.13,-.5],[.09,-.66],[0,-.7]]));hip.add(up);
+     const uL=fr?.78:.82,lL=fr?.64:.66,ku=uL/(fr?.62:.66),kl=lL/.5;
+     const up=pm(lath((fr?[[0,.14],[.19,.08],[.17,-.16],[.12,-.42],[.085,-.6],[0,-.64]]:[[0,.16],[.22,.06],[.19,-.25],[.13,-.5],[.09,-.66],[0,-.7]]).map(q=>[q[0],q[1]*ku])));hip.add(up);
      const kn=new THREE.Group();kn.position.y=-uL;hip.add(kn);const kj=pm(new THREE.SphereGeometry(fr?.07:.074,16,12));kn.add(kj);
-     const lo=pm(lath([[0,.02],[.074,-.01],[.064,-.16],[.058,-.4],[.066,-lL+.02],[0,-lL]]));kn.add(lo);
+     const lo=pm(lath([[0,.02],[.074,-.01],[.064,-.16*kl],[.058,-.4*kl],[.066,-lL+.02],[0,-lL]]));kn.add(lo);
      const ft=new THREE.Group();ft.position.y=-lL;kn.add(ft);const fj=pm(new THREE.SphereGeometry(.066,14,10));ft.add(fj);
      const pas=pm(new THREE.CylinderGeometry(.06,.07,.14,14));pas.position.set(0,-.07,.02);pas.rotation.x=-.25;ft.add(pas);
      const hf=shade(new THREE.Mesh(new THREE.CylinderGeometry(.075,.1,.12,18),hoofM));hf.position.set(0,-.17,.04);ft.add(hf);
@@ -1058,7 +1058,7 @@ function startWorld(){
      /* the arm of the wing: soft leading edge */
      const arm=sweep([V(0,0,.04),V(.7,.16,.04),V(1.5,.2,.03),V(2.2,.05,.02)],t=>.032*(1-t)+.014,16,8);tint(arm,(t,c2)=>c2.set('#fde4ee').lerp(new THREE.Color('#f8c8dc'),t),.3);fs.push(arm);
      const g=mergeG(fs);g.rotateX(Math.PI/2);return shade(new THREE.Mesh(g,featherM))};
-   [1,-1].forEach(s=>{const root=new THREE.Group();root.position.set(s*.2,2.04,.36);root.scale.x=s;uni.add(root);const sweepG=new THREE.Group();root.add(sweepG);const raise=new THREE.Group();sweepG.add(raise);raise.add(mkWing());sweepG.rotation.y=1.1;wings.push({sweepG,raise})});
+   [1,-1].forEach(s=>{const root=new THREE.Group();root.position.set(s*.2,2.04,.36);root.scale.x=s;uni.add(root);const sweepG=new THREE.Group();root.add(sweepG);const raise=new THREE.Group();sweepG.add(raise);{const wm=mkWing();wm.scale.setScalar(.76);raise.add(wm)};sweepG.rotation.y=1.1;wings.push({sweepG,raise})});
    /* sparkles drifting around her */
    {const N=mobile?46:90,pos=new Float32Array(N*3),sd=new Float32Array(N),col=new Float32Array(N*3);const pc=['#ffffff','#ffd0e4','#ffe3b0','#d8ccff','#c8f2ff'].map(h=>new THREE.Color(h));
     for(let i=0;i<N;i++){const a=lr()*6.28,r=.6+lr()*1.9;const nearW=i%3===0;pos[i*3]=nearW?(lr()<.5?-1:1)*(.6+lr()*1.6):Math.cos(a)*r;pos[i*3+1]=nearW?2.2+lr()*1.6:.1+lr()*2.6;pos[i*3+2]=nearW?-.3-lr()*1.2:Math.sin(a)*r*1.3;sd[i]=lr();const cc=pc[i%5];col.set([cc.r,cc.g,cc.b],i*3)}
@@ -1067,10 +1067,10 @@ function startWorld(){
       vertexShader:'attribute float aS;uniform float uT;uniform float uPR;varying vec3 vC;varying float vA;void main(){vC=color;float c=fract(uT*.12+aS);vec3 p=position;p.y+=c*1.1;p.x+=sin(uT*.7+aS*20.)*.15;vec4 mv=modelViewMatrix*vec4(p,1.);float tw=.5+.5*sin(uT*(2.+aS*3.)+aS*50.);vA=sin(3.1416*c)*(.35+.65*tw);gl_PointSize=(14.+18.*tw)*uPR*(1./-mv.z)*4.;gl_Position=projectionMatrix*mv;}',
       fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float g=exp(-d*d*60.);float ray=max(0.,1.-abs(q.x)*14.)*max(0.,1.-abs(q.y)*2.2)+max(0.,1.-abs(q.y)*14.)*max(0.,1.-abs(q.x)*2.2);float a=(g+ray*.55)*vA;gl_FragColor=vec4(vC*a,a);}'}));
     sp.frustumCulled=false;uni.add(sp)}
-   uni.position.set(10,0,18);uni.scale.setScalar(.9);
+   uni.children.forEach(o=>o.position.y+=.3);uni.position.set(10,0,18);uni.scale.setScalar(.9);
    uni.traverse(o=>{if(o.isMesh){o.userData={pet:1};clickable.push(o)}})}
-  const U={st:'walk',tgt:new THREE.Vector3(14,0,10),t:0,spd:0,ph:0,flap:0};
-  function uniPick(){const a=Math.random()*6.28,d=14+Math.random()*36;U.tgt.set(Math.cos(a)*d,0,Math.sin(a)*d);const r=Math.random();U.st=r<.22?'run':'walk';if(U.st==='run'||Math.random()<.25)U.flap=1.6}
+  const U={st:'walk',tgt:new THREE.Vector3(14,0,10),t:0,spd:0,ph:0,flap:0,alt:0,fly:0};
+  function uniPick(){const a=Math.random()*6.28,d=14+Math.random()*36;U.tgt.set(Math.cos(a)*d,0,Math.sin(a)*d);const r=Math.random();U.st=r<.2?'fly':r<.38?'run':'walk';if(U.st==='fly'){const a2=Math.random()*6.28,d2=18+Math.random()*30;U.tgt.set(Math.cos(a2)*d2,0,Math.sin(a2)*d2)}if(U.st==='run'||Math.random()<.25)U.flap=1.6}
   /* fireworks */
   const fw=[];const fwPal=[['#ffb340','#ffe2a0'],['#ff6f9f','#ffc2d6'],['#b77cff','#ffcf7a'],['#ff9a4a','#ffd27a']];let fwNext=3;
   function burst(){const a=Math.atan2(-Math.sin(yaw),-Math.cos(yaw))+(Math.random()-.5)*1.5,d=45+Math.random()*25;const c=new THREE.Vector3(cam.position.x+Math.sin(a)*d,15+Math.random()*10,cam.position.z+Math.cos(a)*d);const N=mobile?90:160;const pos=new Float32Array(N*3),col=new Float32Array(N*3),vel=[];const pl=fwPal[Math.floor(Math.random()*fwPal.length)];const c1=new THREE.Color(pl[0]),c2=new THREE.Color(pl[1]);
@@ -1125,16 +1125,17 @@ function startWorld(){
       fwNext-=.016;if(fwNext<=0){burst();fwNext=5+Math.random()*9}
       for(let i=fw.length-1;i>=0;i--){const f=fw[i];f.life+=.016;const pa=f.p.geometry.attributes.position;for(let k=0;k<f.vel.length;k++){const v=f.vel[k];v.y-=.0032;v.multiplyScalar(.984);pa.array[k*3]+=v.x;pa.array[k*3+1]+=v.y;pa.array[k*3+2]+=v.z}pa.needsUpdate=true;f.p.material.opacity=Math.max(0,1-f.life/2.6);if(f.life>2.6){S.remove(f.p);f.p.geometry.dispose();f.p.material.dispose();fw.splice(i,1)}}
       motes.rotation.y+=.0003}
-    {U.t-=.016;if(U.st==='graze'||U.st==='idle'){U.spd*=.9;if(U.t<=0)uniPick()}else{const dx=U.tgt.x-uni.position.x,dz=U.tgt.z-uni.position.z,dist=Math.hypot(dx,dz);const want=U.st==='run'?.1:.03;U.spd+=(want-U.spd)*.03;let da=Math.atan2(dx,dz)-uni.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));uni.rotation.y+=da*.04;uni.position.x+=Math.sin(uni.rotation.y)*U.spd;uni.position.z+=Math.cos(uni.rotation.y)*U.spd;if(dist<1.5){U.st=Math.random()<.6?'graze':'idle';U.t=3+Math.random()*5}}
-     const runF=Math.min(1,Math.max(0,(U.spd-.035)/.05)),mv=Math.min(1,U.spd/.028);U.ph+=U.spd*(2.9-runF*.7);
+    {U.t-=.016;if(U.st==='graze'||U.st==='idle'){U.spd*=.9;if(U.t<=0)uniPick()}else{const dx=U.tgt.x-uni.position.x,dz=U.tgt.z-uni.position.z,dist=Math.hypot(dx,dz);const want=U.st==='fly'?.085:U.st==='run'?.1:.03;U.spd+=(want-U.spd)*.03;let da=Math.atan2(dx,dz)-uni.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));uni.rotation.y+=da*.04;uni.position.x+=Math.sin(uni.rotation.y)*U.spd;uni.position.z+=Math.cos(uni.rotation.y)*U.spd;if(U.st==='fly'&&dist<1.5&&U.alt>.05){U.spd*=.9}else if(dist<1.5){U.st=Math.random()<.6?'graze':'idle';U.t=3+Math.random()*5}}
+     const flying=U.st==='fly';{const dx=U.tgt.x-uni.position.x,dz=U.tgt.z-uni.position.z,dd=Math.hypot(dx,dz);const altT=flying&&dd>4?3.2+Math.sin(t3*.6)*.5:0;U.alt+=(altT-U.alt)*(altT>U.alt?.012:.02);U.fly+=((flying&&U.alt>.15||U.alt>.4?1:0)-U.fly)*.06}
+     const fF=U.fly,runF=Math.min(1,Math.max(0,(U.spd-.035)/.05))*(1-fF),mv=Math.min(1,U.spd/.028)*(1-fF);U.ph+=U.spd*(2.9-runF*.7);
      legs.forEach((l,i)=>{const off=[.75,.25,.5,0][i]*(1-runF)+[0,.5,.5,0][i]*runF,th=U.ph+off*6.2832,A=(.3+.22*runF)*mv,lift=Math.pow(Math.max(0,Math.cos(th)),1.5)*mv,ud=l.userData;
-       if(ud.fr){l.rotation.x=-A*Math.sin(th)-.55*lift;ud.kn.rotation.x=1.4*lift;ud.ft.rotation.x=.55*lift}else{l.rotation.x=.12-A*Math.sin(th)+.3*lift;ud.kn.rotation.x=-.12-.85*lift;ud.ft.rotation.x=.45*lift}});
-     uni.position.y=(Math.abs(Math.sin(U.ph*2))*.025*(1-runF)+Math.abs(Math.sin(U.ph))*.16*runF)*mv;
+       if(ud.fr){l.rotation.x=-A*Math.sin(th)-.55*lift-.75*fF;ud.kn.rotation.x=1.4*lift+1.7*fF;ud.ft.rotation.x=.55*lift+.5*fF}else{l.rotation.x=.12-A*Math.sin(th)+.3*lift+.75*fF;ud.kn.rotation.x=-.12-.85*lift-.5*fF;ud.ft.rotation.x=.45*lift+.4*fF}});
+     uni.position.y=(Math.abs(Math.sin(U.ph*2))*.025*(1-runF)+Math.abs(Math.sin(U.ph))*.16*runF)*mv+U.alt+Math.sin(t3*4.2)*.12*fF;uni.rotation.x=-fF*(.08+.06*Math.sin(t3*4.2));
      const hp=U.st==='graze'?1.2+Math.sin(t3*6)*.03:(U.st==='run'?-.12:Math.sin(U.ph*2)*.035*mv+Math.sin(t3*.7)*.04);uHead.rotation.x+=(hp-uHead.rotation.x)*.04;uHeadTilt.rotation.x+=((U.st==='graze'?.35:0)-uHeadTilt.rotation.x)*.04;
-     uTail.rotation.x=runF*.55+Math.sin(t3*1.9)*.05;uTail.rotation.y=Math.sin(t3*1.3)*.14;
-     if(U.flap>0)U.flap-=.016;const fl=Math.max(runF,Math.min(1,U.flap*1.5));const wa=.04+.03*mv+.36*fl,wf=1.6+5.4*fl;
+     uTail.rotation.x=runF*.55+fF*.8+Math.sin(t3*1.9)*.05;uTail.rotation.y=Math.sin(t3*1.3)*.14;
+     if(U.flap>0)U.flap-=.016;const fl=Math.max(runF,fF,Math.min(1,U.flap*1.5));const wa=.04+.03*mv+.36*fl+.18*fF,wf=1.6+5.4*fl-1.2*fF;
      wings.forEach(w=>{w.raise.rotation.z=(U.st==='graze'?.55:.78)+wa*Math.sin(t3*wf);w.sweepG.rotation.y=1.1-.2*fl});
-     lumiU.uT.value=t3;lumiU.uW.value=runF}
+     lumiU.uT.value=t3;lumiU.uW.value=Math.max(runF,fF)}
     if(musicOn)musicDist(Math.hypot(cam.position.x-bz[0],cam.position.z-bz[1]));
     let near=null;const px=cam.position.x,pz=cam.position.z;
     if(Math.hypot(px,pz)<12)near='gate';Z.forEach(z=>{if(Math.hypot(z.p[0]-px,z.p[1]-pz)<(z.id==='gallery'?21:13))near=z.id});
