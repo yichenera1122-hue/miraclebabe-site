@@ -1125,10 +1125,11 @@ function makeHanabi(S,R,mobile){
       event(t+L,p,col,.18,0)}
     event(t,c,WGOLD,.7,5)}
   /* the programme: one set every few seconds, in front of wherever the visitor is looking */
-  /* evening falls for each festival (about 45 s), then the park returns to golden hour */
-  const CYC=100,START=6;let next=START+3.5;
-  const nightAt=T=>{if(T<START)return 0;const c=(T-START)%CYC;return c<3.5?c/3.5:c<48?1:c<54?1-(c-48)/6:0};
-  const showOn=T=>T>=START&&(T-START)%CYC>=3&&(T-START)%CYC<43;
+  /* every 4 minutes night falls slowly (15 s), a 50 s festival plays, then dawn returns over 20 s; golden hour holds about 2.5 minutes in between */
+  const CYC=240,START=40,IN=15,OUT=20,NIGHT=65;let next=START+IN-3;
+  const ease=x=>x*x*(3-2*x);
+  const nightAt=T=>{if(T<START)return 0;const c=(T-START)%CYC;return c<IN?ease(c/IN):c<NIGHT?1:c<NIGHT+OUT?1-ease((c-NIGHT)/OUT):0};
+  const showOn=T=>T>=START&&(T-START)%CYC>=IN-3&&(T-START)%CYC<NIGHT-6;
   function program(T,cam,yaw){sc=cam.aspect<1?.78:1;const hh=Math.atan(Math.tan(.5236)*cam.aspect),spot=(off,d)=>{const a=Math.atan2(-Math.sin(yaw),-Math.cos(yaw))+off*Math.min(1,hh/.7);d=d||64+Math.random()*12;return[cam.position.x+Math.sin(a)*d,cam.position.z+Math.cos(a)*d]};
     const r=Math.random(),o=(Math.random()-.5)*.8;let x,z,c,tb;
     if(r<.28){[x,z]=spot(o);[c,tb]=launch(x,z,24+Math.random()*4,T);kiku(c,tb,19+Math.random()*5,pick(PAL));next=T+5.5+Math.random()*2.5}
@@ -1138,7 +1139,7 @@ function makeHanabi(S,R,mobile){
     else{const pl=pick(PAL);[x,z]=spot(-.32);[c,tb]=launch(x,z,25,T);kiku(c,tb,14,pl,n(300));[x,z]=spot(.32);[c,tb]=launch(x,z,25,T+.25);kiku(c,tb,14,{a:pl.b,b:pl.a,p:pl.p},n(300));
       [x,z]=spot(0,104);[c,tb]=launch(x,z,33,T+.9);kamuro(c,tb,16);next=T+8.5+Math.random()*2}}
   const res=new THREE.Vector2(),lc=new THREE.Color();
-  return{update(cam,yaw){const T=now();if(T>=next){if(showOn(T))program(T,cam,yaw);else next=START+Math.ceil((T-START)/CYC)*CYC+3.5}
+  return{update(cam,yaw){const T=now();if(T>=next){if(showOn(T))program(T,cam,yaw);else next=T<START?START+IN-3:START+Math.ceil((T-START-IN+3)/CYC)*CYC+IN-3}
     if(dmax>=0){names.forEach(k=>{const a=att[k];a.updateRange.offset=dmin*4;a.updateRange.count=(dmax-dmin+1)*4;a.needsUpdate=true});dmin=1e9;dmax=-1}
     U.uT.value=T;R.getDrawingBufferSize(res);U.uRes.value.copy(res);
     let li=0,best=0;fi=0;flashes.forEach(f=>f.visible=false);
