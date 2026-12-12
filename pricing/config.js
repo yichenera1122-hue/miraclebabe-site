@@ -82,7 +82,7 @@ window.MB_PRICING = {
         { zh: "全球買家，以你所在國家的幣別收款", en: "Buyers worldwide, paid out in your local currency" },
         { zh: "每件作品自動生成線上展廳", en: "Every work gets its own virtual gallery" }
       ],
-      cta: { zh: "成為奇蹟寶貝", en: "Become a Miracle Babe", href: "/#people" } },
+      cta: { zh: "成為奇蹟寶貝", en: "Become a Miracle Babe", href: "/#join" } },
 
     { id: "personal", audience: "buyer", status: "live",
       name: { zh: "個人買家", en: "Individuals" },
@@ -117,7 +117,7 @@ window.MB_PRICING = {
         { zh: "創作者保有署名權與故事尊重條款", en: "Creators keep credit and story-respect terms" },
         { zh: "可依國家／語言分區授權", en: "Licensing split by country or language" }
       ],
-      cta: { zh: "跟我們聊聊", en: "Talk to us", href: "/#find" } },
+      cta: { zh: "跟我們聊聊", en: "Talk to us", href: "mailto:hello@miraclebabe.com?subject=IP%20development" } },
 
     /* ---- 以下為未來擴編預留，status 改成 "live" 就會變成正式方案 ---- */
     { id: "membership", audience: "buyer", status: "coming",

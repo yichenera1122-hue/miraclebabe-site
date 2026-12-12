@@ -688,6 +688,7 @@ $('#langBtn').onclick=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('
 const scrim=$('#scrim'),pnBody=$('#pnBody');let runTok=0,lastFocus=null;
 let wishes=[];try{wishes=JSON.parse(localStorage.getItem('mb-wishes')||'[]')}catch(e){}
 const sampleW=[{zh:'希望媽媽的手術順利',en:'May Mum\'s surgery go well'},{zh:'明年能自己走到海邊',en:'To walk to the sea on my own next year'},{zh:'讓更多人看見我的畫',en:'For more people to see my art'},{zh:'願每個病房都有晨光',en:'Morning light in every ward'}];
+function mailto(subj){return 'mailto:hello@miraclebabe.com?subject='+encodeURIComponent(subj)}
 function closePanel(){scrim.hidden=true;runTok++;if(lastFocus)lastFocus.focus()}
 /* a link inside the panel (e.g. 洽詢授權 → #find) navigates away: close the panel so the new page is usable */
 pnBody.addEventListener('click',e=>{if(e.target.closest('a[href]')){scrim.hidden=true;runTok++;lastFocus=null}});
@@ -769,7 +770,7 @@ function openPanel(kind,arg){
       '<p style="font-family:var(--serif);font-size:19px;margin:0 0 8px">「'+esc(L(c.q))+'」</p><p class="story-txt">'+esc(L(c.s))+'</p>'+
       '<div class="works">'+c.w.map((w,k)=>'<figure'+(arg.w===k?' class="hi"':'')+'><img alt="" src="'+THUMB[arg.c][k]+'">'+esc(L(w))+'</figure>').join('')+'</div>'+
       (g?'<p class="note" style="background:var(--palegold)">'+t('guardBy')+esc(L(g.n))+' · '+esc(L(g.d))+'</p>':'')+
-      '<p class="note">'+t('pvNote')+'</p><div class="row"><button class="btn btn-gold" type="button" data-wall="'+arg.c+'">'+t('findWall')+'</button><a class="btn btn-line" href="#find">'+t('ask')+'</a></div>'}
+      '<p class="note">'+t('pvNote')+'</p><div class="row"><button class="btn btn-gold" type="button" data-wall="'+arg.c+'">'+t('findWall')+'</button><a class="btn btn-line" href="'+mailto((en?'Licensing enquiry: ':'授權洽詢：')+L(c.n))+'">'+t('ask')+'</a></div>'}
   else if(kind==='walls'){h='<h2 id="pnT">'+esc(zname('gallery'))+'</h2><p class="story-txt">'+esc(L(Z[0].d))+'</p><div class="mini">'+C.map((c,i)=>'<button type="button" data-wall="'+i+'"><span class="av">'+avatar(c)+'</span><span><b>'+esc(L(c.n))+'</b><small>'+esc(L(c.tag))+'</small></span></button>').join('')+'</div>'}
   else if(kind==='breathe'){h='<h2 id="pnT">'+esc(zname('calm'))+'</h2><p class="story-txt">'+(en?'One minute. Breathe in as the light grows, out as it softens.':'一分鐘。光變大時吸氣，光變小時吐氣。')+'</p><div class="orbwrap"><div class="orb" id="orb"></div></div><p class="btxt" id="btxt" aria-live="polite"></p><div class="row" style="justify-content:center"><button class="btn btn-gold" type="button" id="bgo">'+(en?'Begin':'開始')+'</button></div>'}
   else if(kind==='idle'){h='<h2 id="pnT">'+esc(zname('idle'))+'</h2><p class="story-txt">'+(en?'No goals, no progress bars. Just do nothing, seriously.':'沒有目標，沒有進度條。認真地，什麼都不做。')+'</p><div class="itabs" role="group"><button type="button" class="itab" data-it="0">'+(en?'Zone-out timer':'發呆計時')+'</button><button type="button" class="itab" data-it="1">'+(en?'Bubble wrap':'捏泡泡紙')+'</button><button type="button" class="itab" data-it="2">'+(en?'Do-nothing button':'什麼都不做按鈕')+'</button></div><div id="idlebox"></div><p class="note">'+(en?'Coming later: name the clouds, a live stream of grass growing, a very slow fan.':'之後還可以加：幫雲取名字、草長高直播、一台超慢的電風扇。')+'</p>'}
@@ -779,14 +780,14 @@ function openPanel(kind,arg){
   else if(kind==='music'){h='<h2 id="pnT">'+esc(zname('music'))+'</h2><p class="story-txt">'+(en?'Music made by Miracle Babes plays here in turn. Turn the sound on, then walk closer to the bandstand.':'奇蹟寶貝創作的音樂在這裡輪流播放。打開聲音，再走近音樂亭，會聽得更清楚。')+'</p><ol class="mlist" id="mlist">'+TRACKS.map(T=>'<li><b>'+esc(L(T.t))+'</b> · '+esc(L(T.by))+'</li>').join('')+'</ol><div class="row"><button class="btn btn-gold" type="button" id="mgo">'+(musicOn?(en?'Turn sound off':'關掉聲音'):(en?'Turn sound on':'打開聲音'))+'</button></div><p class="note">'+(en?'Demo: these tunes are generated live in your browser. The real park will play the creators\' own uploaded music, and each track links to its licence page.':'示範版：這幾首是瀏覽器即時生成的示範旋律。正式版會播放奇蹟寶貝上傳的真實作品，每首都連到授權頁。')+'</p>'}
   else if(kind==='sponsor'){h='<h2 id="pnT">'+(en?'Become a patron':'成為冠名者')+'</h2><p class="story-txt">'+(en?'Your name appears on the home page and inside the park, next to the good you did.':'你的名字會出現在首頁和樂園裡，旁邊寫著你做了什麼好事。')+'</p><div class="tiers">'+
     (en?'<div><b>Zone patron</b><br>Name a park zone (gate, wishing trees, garden, playground, bandstand). Fits company ESG and annual reports.</div><div><b>Guardian of a wall</b><br>Support one creator\'s wall: buy, license or commission their work.</div><div><b>Light a lamp</b><br>For small shops and individuals: buy one work and your lamp lights up at the plaza.</div>':'<div><b>區域冠名夥伴</b><br>冠名樂園一個區域（主入口、許願聖誕樹、靜心園、無所事事遊樂場、音樂亭）。適合企業 ESG 與永續報告。</div><div><b>守護一面牆</b><br>支持一位奇蹟寶貝：採購、授權或委託創作。</div><div><b>點一盞燈</b><br>給個體戶與個人：收藏一件作品，你的燈就在廣場亮起。</div>')+
-    '</div><form id="sform"><input id="semail" type="email" autocomplete="email" placeholder="'+(en?'Your email':'你的 Email')+'" aria-label="email"><div class="row"><button class="btn btn-gold" type="submit">'+(en?'Contact me':'請和我聯絡')+'</button></div><p class="note" id="smsg" hidden>'+(en?'Demo only: nothing was sent.':'示範頁面：這裡不會真的送出。')+'</p></form>'}
-  else if(kind==='join'){h='<h2 id="pnT">'+(en?'Join as a Miracle Babe':'加入奇蹟寶貝')+'</h2><ol class="moves">'+(en?['Speak about your work, or ask family to type for you.','AI tidies it into a description and English translation, free.','You choose how much of your story is public. We never ask for medical records.','Once approved, your wall appears in Miracle Park.']:['用說的介紹作品，或請家人、志工代為輸入。','AI 幫你整理成簡介並翻成英文，基本工具免費。','故事公開多少由你決定，平台不收病歷。','審核通過後，你的牆就出現在奇蹟樂園。']).map(s=>'<li>'+s+'</li>').join('')+'</ol>'}
+    '</div><div class="row"><a class="btn btn-gold" href="'+mailto(en?'Patron enquiry':'冠名洽詢')+'">'+(en?'Email us':'寫信給我們')+'</a></div><p class="note">hello@miraclebabe.com</p>'}
+  else if(kind==='join'){h='<h2 id="pnT">'+(en?'Join as a Miracle Babe':'加入奇蹟寶貝')+'</h2><ol class="moves">'+(en?['Speak about your work, or ask family to type for you.','AI tidies it into a description and English translation, free.','You choose how much of your story is public. We never ask for medical records.','Once approved, your wall appears in Miracle Park.']:['用說的介紹作品，或請家人、志工代為輸入。','AI 幫你整理成簡介並翻成英文，基本工具免費。','故事公開多少由你決定，平台不收病歷。','審核通過後，你的牆就出現在奇蹟樂園。']).map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
+    '<p class="story-txt">'+(en?'Ready? Just write us a line or two: who you are and what you make. A family member can write for you.':'準備好了嗎？寫一兩句話給我們就好：你是誰、創作什麼。請家人代寫也可以。')+'</p><div class="row"><a class="btn btn-gold" href="'+mailto(en?'I want to join Miracle Babe':'我想加入奇蹟寶貝')+'">'+(en?'Email us to join':'寫信報名加入')+'</a></div><p class="note">hello@miraclebabe.com</p>'}
   pnBody.innerHTML=h;scrim.hidden=false;$('#pnX').focus();
   if(kind==='breathe')$('#bgo').onclick=breathe;
   if(kind==='idle'){$$('.itab').forEach(b=>b.onclick=()=>idleTab(+b.dataset.it));idleTab(0)}
   if(kind==='wish')wishPanelWire();
   if(kind==='music'){updNow();$('#mgo').onclick=()=>{setMusic(!musicOn);$('#mgo').textContent=musicOn?(lang==='en'?'Turn sound off':'關掉聲音'):(lang==='en'?'Turn sound on':'打開聲音')}}
-  if(kind==='sponsor')$('#sform').onsubmit=e=>{e.preventDefault();$('#smsg').hidden=false};
 }
 function drawWishes(){const el=$('#wlist');if(!el)return;el.innerHTML='';wishes.concat(sampleW.map(L)).forEach(w=>{const s=document.createElement('span');s.textContent=w;el.appendChild(s)})}
 function breathe(){const tok=++runTok;const orb=$('#orb'),tx=$('#btxt');const en=lang==='en';let n=0;
@@ -1140,6 +1141,7 @@ function route(){const h=(location.hash||'#home').slice(1);let anchor=null;docum
   $$('[data-nav]').forEach(a=>a.dataset.nav===(anchor||current)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(anchor)requestAnimationFrame(()=>document.getElementById(anchor).scrollIntoView());else scrollTo(0,0);
   if(current==='home'){sizeDust();onScroll()}
+  if(h==='join')setTimeout(()=>openPanel('join'),350);
   if(current==='park'){startWorld();if(W3&&!W3.running){W3.running=true;W3.loop()}if(pendingTp){teleport(pendingTp);pendingTp=null}}}
 addEventListener('hashchange',route);
 renderAll();sizeDust();addEventListener('resize',sizeDust);route();drawDust();
