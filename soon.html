@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>奇蹟寶貝 Miracle Babe · 即將開放</title>
+<meta name="description" content="奇蹟寶貝 Miracle Babe 即將開放。Opening soon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@300;400;500&family=Tenor+Sans&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2B2118;--body:#5A4A3A;--amber:#8A5A0B;--gold:#E3A72F;--oldgold:#B8862B;--pearl:#FBF6F2;
+  --latin:'Tenor Sans','Chiron Hei HK','Noto Sans TC','PingFang TC',sans-serif;--cjk:'Chiron Hei HK','Noto Sans TC','PingFang TC',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--pearl);color:var(--ink);font:16px/1.75 var(--cjk);overflow:hidden;
+  display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.aura{position:fixed;inset:-20%;z-index:0;filter:blur(30px);
+  background:radial-gradient(40% 45% at 30% 35%,rgba(247,206,120,.55),transparent 70%),radial-gradient(38% 42% at 72% 30%,rgba(244,170,205,.45),transparent 70%),radial-gradient(42% 46% at 70% 78%,rgba(190,172,235,.45),transparent 70%),radial-gradient(36% 40% at 28% 80%,rgba(255,226,180,.5),transparent 70%);
+  animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:rotate(10deg) scale(1.08)}}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+main{position:relative;z-index:2;text-align:center;max-width:560px}
+.halo{width:96px;height:96px;margin:0 auto 34px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,rgba(255,248,230,.95) 30%,rgba(247,220,138,.55) 55%,transparent 72%);
+  box-shadow:0 0 60px rgba(247,206,120,.6),0 0 120px rgba(244,170,205,.35);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.85}}
+.mark{font-family:var(--latin);font-size:clamp(30px,7vw,52px);letter-spacing:.28em;line-height:1.15;margin:0 0 0 .28em;font-weight:400}
+.zh{font-size:clamp(16px,3.4vw,20px);letter-spacing:.6em;margin:14px 0 0 .6em;color:var(--body);font-weight:300}
+.rule{width:56px;height:1px;margin:36px auto;background:linear-gradient(90deg,transparent,var(--oldgold),transparent)}
+.soon{margin:0;font-size:17px;font-weight:300;letter-spacing:.2em}
+.soon span{display:block;font-family:var(--latin);font-size:13px;letter-spacing:.32em;color:var(--oldgold);margin-top:6px;text-transform:uppercase}
+.contact{margin-top:44px;font-size:14px;color:var(--body);font-weight:300}
+.contact a{display:inline-block;margin-top:8px;padding:10px 22px;border-radius:999px;border:1px solid rgba(184,134,43,.55);background:rgba(255,253,248,.6);
+  color:var(--amber);text-decoration:none;font-family:var(--latin);letter-spacing:.06em;font-size:15px;backdrop-filter:blur(6px)}
+.contact a:hover{background:#fff}
+a:focus-visible{outline:3px solid #F2C14E;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.aura,.halo{animation:none}}
+</style></head><body>
+<div class="aura" aria-hidden="true"></div>
+<canvas id="motes" aria-hidden="true"></canvas>
+<main>
+  <div class="halo" aria-hidden="true"></div>
+  <h1 class="mark" lang="en">MIRACLE<br>BABE</h1>
+  <p class="zh">奇蹟寶貝</p>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="soon">即將開放<span lang="en">Opening soon</span></p>
+  <p class="contact">聯絡我們 · <span lang="en">Contact</span><br><a href="mailto:hello@miraclebabe.com">hello@miraclebabe.com</a></p>
+</main>
+<script>
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const c=document.getElementById('motes'),x=c.getContext('2d');let w,h,d=Math.min(devicePixelRatio||1,2),P=[];
+const cols=['255,236,190','255,214,232','226,214,255','255,255,255'];
+function rs(){w=c.width=innerWidth*d;h=c.height=innerHeight*d;P=Array.from({length:Math.round(innerWidth*innerHeight/14000)},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.8+.6)*d,v:(Math.random()*.25+.08)*d,p:Math.random()*6.3,c:cols[Math.random()*4|0]}))}
+rs();addEventListener('resize',rs);
+(function f(t){x.clearRect(0,0,w,h);for(const m of P){m.y-=m.v;m.x+=Math.sin(t/3000+m.p)*.15*d;if(m.y<-10){m.y=h+10;m.x=Math.random()*w}
+const a=.45+.4*Math.sin(t/900+m.p);x.beginPath();x.fillStyle='rgba('+m.c+','+a+')';x.shadowBlur=12*d;x.shadowColor='rgba('+m.c+',.9)';x.arc(m.x,m.y,m.r,0,7);x.fill()}
+requestAnimationFrame(f)})(0)})();
+</script>
+</body></html>

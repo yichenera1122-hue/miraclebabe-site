@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>奇蹟寶貝 Miracle Babe</title>
 <meta name="description" content="奇蹟寶貝 Miracle Babe：經歷重病或重大事件而重生的創作者，作品授權平台與奇蹟樂園。">
@@ -199,6 +200,7 @@ textarea,input{width:100%;font:16px var(--sans);padding:12px 14px;border-radius:
 .tiers b{font-family:var(--serif);font-size:18px}
 .demobar{background:var(--night);color:#F6E3B4;font-size:13px;text-align:center;padding:6px 16px}
 footer{background:var(--night);color:#D9CBB6;font-size:13px;padding-block:28px}
+footer p{margin:0 0 6px}footer .contact a{color:var(--palegold)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ===== v11: big-canvas chapter layout (scroll storytelling) ===== */
@@ -456,7 +458,7 @@ body.simple .gate{display:none}
 </section>
 </main>
 
-<footer><div class="wrap" data-t="footer"></div></footer>
+<footer id="contact"><div class="wrap"><p data-t="footer"></p><p class="contact"><span data-t="contactL">聯絡我們</span>：<a href="mailto:hello@miraclebabe.com">hello@miraclebabe.com</a></p></div></footer>
 
 <div class="scrim" id="scrim" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pnT"><button class="x" id="pnX" type="button" aria-label="close">×</button><div id="pnBody"></div></div></div>
 
@@ -508,7 +510,8 @@ picksT:['為你挑選','Picked for you'],picksEmpty:['回答左邊的問題後�
 findNote:['示範對話：選項與推薦是預先寫好的，正式版會接上 AI 讀懂自由輸入。','Demo: options and picks are scripted. The real version will use AI to read free-text requests.'],
 restart:['重新開始','Start over'],
 demoBar:['示範網站：頁面上的人物、故事、品牌與數字皆為虛構，僅供展示概念。','Demo site: all people, stories, brands and figures on this page are fictional, shown to illustrate the concept.'],
-footer:['奇蹟寶貝 Miracle Babe · 互動原型。人物、品牌、作品與數字皆為虛構示範。','Miracle Babe · interactive prototype. People, brands, works and figures are fictional samples.'],
+contactL:['聯絡我們','Contact'],
+ footer:['奇蹟寶貝 Miracle Babe · 互動原型。人物、品牌、作品與數字皆為虛構示範。','Miracle Babe · interactive prototype. People, brands, works and figures are fictional samples.'],
 story:['看 TA 的故事','Read the story'],works:['件作品','works'],sponsoredBy:['冠名：','Named by '],guardBy:['守護者：','Guardian: '],
 findWall:['在樂園找到 TA 的牆','Find this wall in the park'],ask:['洽詢授權','Ask about licensing'],
 pvNote:['化名發表 · 肖像為抽象光影 · 經歷已由平台以不公開方式確認','Pen name · abstract portrait · journey confirmed privately by the platform'],

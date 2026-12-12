@@ -1,0 +1,10 @@
+# 暫時關站：一般訪客只看到「即將開放」；開過預覽入口的瀏覽器（有 mb_preview cookie）看到完整網站。
+# 正式開站時：刪掉這個檔案，並把 site/ 裡的東西搬回根目錄即可。
+/enter-qqvy5zf      /site/unlock.html              200!
+/                   /site/index.html               200!  Cookie=mb_preview
+/pricing            /site/pricing/index.html       200!  Cookie=mb_preview
+/pricing/*          /site/pricing/:splat           200!  Cookie=mb_preview
+/                   /soon.html                     200!
+/pricing            /soon.html                     200!
+/pricing/*          /soon.html                     200!
+/site/*             /soon.html                     200!
