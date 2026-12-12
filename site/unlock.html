@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>預覽入口 · Miracle Babe</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF6F2;color:#2B2118;font:16px/1.7 'PingFang TC','Noto Sans TC',system-ui,sans-serif;padding:24px}
+main{max-width:420px;text-align:center}
+h1{font-weight:400;letter-spacing:.1em;font-size:22px}
+p{color:#5A4A3A}
+a,button{display:inline-block;margin:8px 6px;min-height:46px;padding:10px 22px;border-radius:999px;font:inherit;text-decoration:none;cursor:pointer}
+.go{background:linear-gradient(120deg,#F7DC8A,#E3A72F 50%,#B8862B);color:#2B2118;border:0}
+.off{background:transparent;border:1px solid #B8862B;color:#8A5A0B}
+</style></head><body>
+<main>
+  <h1>預覽模式已開啟</h1>
+  <p id="msg">這台裝置的這個瀏覽器，現在會看到完整網站（一年內有效）。其他人仍然只會看到「即將開放」。</p>
+  <a class="go" href="/">進入完整網站</a>
+  <button class="off" id="off" type="button">關閉這台的預覽</button>
+</main>
+<script>
+document.cookie='mb_preview=1; Max-Age=31536000; Path=/; Secure; SameSite=Lax';
+document.getElementById('off').onclick=()=>{document.cookie='mb_preview=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+ document.getElementById('msg').textContent='已關閉。這台裝置現在也只會看到「即將開放」頁。';};
+</script>
+</body></html>
