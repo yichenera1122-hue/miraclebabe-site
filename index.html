@@ -318,6 +318,9 @@ h1,h2,.chapter h2,.view-head h1,.hero-copy h1{letter-spacing:.04em;line-height:1
 .story q{font-family:'Chiron Hei HK',sans-serif}
 body.simple .gate{display:none}
 .chapter .mapgrid h2{font-size:clamp(34px,4.4vw,64px)}
+/* phone header: logo + tools on one row, menu as one swipeable row (was three rows covering the hero) */
+@media(max-width:700px){header.top .wrap{gap:2px 10px;padding-block:6px}.logo{font-size:18px}.logo span{font-size:10px;margin-left:6px}nav.main{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 18px;font-size:14px;-webkit-overflow-scrolling:touch}nav.main::-webkit-scrollbar{display:none}nav.main a{flex:0 0 auto;white-space:nowrap;padding:6px 0}.switch{min-height:34px;padding:0 11px;font-size:13px}}
+@media(max-width:380px){.logo span{display:none}}
 </style></head><body>
 
 <div class="gate" id="gate" role="dialog" aria-label="Miracle Babe">
@@ -686,6 +689,8 @@ const scrim=$('#scrim'),pnBody=$('#pnBody');let runTok=0,lastFocus=null;
 let wishes=[];try{wishes=JSON.parse(localStorage.getItem('mb-wishes')||'[]')}catch(e){}
 const sampleW=[{zh:'希望媽媽的手術順利',en:'May Mum\'s surgery go well'},{zh:'明年能自己走到海邊',en:'To walk to the sea on my own next year'},{zh:'讓更多人看見我的畫',en:'For more people to see my art'},{zh:'願每個病房都有晨光',en:'Morning light in every ward'}];
 function closePanel(){scrim.hidden=true;runTok++;if(lastFocus)lastFocus.focus()}
+/* a link inside the panel (e.g. 洽詢授權 → #find) navigates away: close the panel so the new page is usable */
+pnBody.addEventListener('click',e=>{if(e.target.closest('a[href]')){scrim.hidden=true;runTok++;lastFocus=null}});
 
 /* ===== v12: wishing suns, do-nothing playground, music, pet ===== */
 const SAMPLE_SUNS=[
